@@ -94,12 +94,12 @@ body{@apply text-slate-800 antialiased overflow-x-hidden}
   --court-600: 43 79 240;
   --court-700: 31 59 212;
 }
-.theme-dvt, :root { --forest: 15 17 26; --grass: 15 17 26; --leaf: 255 130 46; }
+.theme-dvt, :root { --forest: 15 17 26; --grass: 15 17 26; --leaf: 255 255 255; }
 .theme-dvt {
   --ink: 15 17 26;
   --ink-soft: 70 74 86;
   --ink-muted: 96 100 112;
-  --canvas: 241 242 245;
+  --canvas: 243 244 246;
   --court-50: 245 246 248;
   --court-100: 229 231 236;
   --court-500: 58 62 74;
@@ -119,7 +119,19 @@ body{@apply text-slate-800 antialiased overflow-x-hidden}
 .theme-dvt .v2-btn.v2-btn-forest:not(:disabled):hover { background: rgb(var(--forest)); color: #fff; }
 .theme-dvt .v2-btn.v2-btn-quiet, .theme-dvt .v2-btn.v2-btn-quiet:not(:disabled) { background: transparent; color: rgb(var(--forest)); box-shadow: inset 0 0 0 1.5px rgb(15 17 26 / .25); }
 .theme-dvt .v2-btn.v2-btn-quiet:not(:disabled):hover { background: rgb(var(--court-50)); }
-.theme-dvt .v2-btn { font-weight: 700; }
+/* hitam-putih tegas: fokus, seleksi teks, scrollbar */
+.theme-dvt .v2-btn { font-weight: 800; letter-spacing: -.01em; }
+.theme-dvt .v2-btn-danger:not(:disabled) { background: #dc2626 !important; color: #fff !important; }
+.theme-dvt .v2-btn-ghost, .theme-dvt .v2-btn.v2-btn-ghost { background: #fff; color: rgb(var(--forest)); box-shadow: inset 0 0 0 1.5px rgb(15 17 26 / .16); border-color: transparent; }
+.theme-dvt .v2-btn-ghost:hover { background: rgb(var(--court-50)); }
+.theme-dvt .v2-input { border-radius: 16px; border-color: rgb(15 17 26 / .14); }
+.theme-dvt .v2-input:focus { border-color: rgb(var(--forest)); box-shadow: 0 0 0 4px rgb(15 17 26 / .08); }
+.theme-dvt ::selection { background: rgb(var(--forest)); color: #fff; }
+.theme-dvt :focus-visible { outline: 3px solid rgb(var(--forest)); outline-offset: 2px; }
+.theme-dvt .v2-btn:focus-visible { outline-offset: 3px; }
+.theme-dvt .v2-label { color: rgb(var(--forest)); font-weight: 700; }
+.theme-dvt { font-variant-numeric: tabular-nums; }
+.tabular { font-variant-numeric: tabular-nums; }
 
 /* ---- cara daftar & kartu berhasil ---- */
 .ht-pick { background: rgb(var(--leaf)); color: rgb(var(--forest)); }

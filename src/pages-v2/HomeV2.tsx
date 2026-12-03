@@ -40,7 +40,7 @@ export default function HomeV2() {
                 <span role="heading" aria-level={1} className="mt-3 block text-[34px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[46px]">{fmtDate(next.date)}</span>
                 <span className="mt-2 block text-white/90">{fmtTime(next.start_time, next.end_time)}, {next.location}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-leaf px-7 py-4 text-center text-[16px] font-bold text-forest transition group-hover:bg-white">{leftOf(next) ? `Ambil slot, sisa ${leftOf(next)}` : 'Lihat tim'}</span>
+              <span className="shrink-0 rounded-full bg-leaf px-7 py-4 text-center text-[16px] font-bold text-forest transition group-hover:bg-court-100">{leftOf(next) ? `Ambil slot, sisa ${leftOf(next)}` : 'Lihat tim'}</span>
             </span>
           </Link>
         )}

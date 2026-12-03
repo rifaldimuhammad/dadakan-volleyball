@@ -80,7 +80,7 @@ export default function LandingPage() {
         <nav className={`${WRAP} flex h-[72px] items-center justify-between`}>
           <a href="#top" aria-label="DVT, ke atas"><Logo /></a>
           <div className="hidden gap-8 text-[15px] font-medium md:flex">
-            {NAV.map(n => <a key={n.href} href={n.href} className="transition hover:text-leaf">{n.label}</a>)}
+            {NAV.map(n => <a key={n.href} href={n.href} className="transition hover:underline">{n.label}</a>)}
           </div>
           <div className="flex items-center gap-2">
             <Cta>Daftar Main</Cta>
@@ -123,8 +123,7 @@ export default function LandingPage() {
               <img data-parallax="0.06" src={PHOTO('gal-2')} alt="Pemain Dadakan melompat di depan net" className="-mt-[8%] h-[116%] w-full object-cover" />
             </div>
             <div>
-              <Eyebrow>Tentang Dadakan</Eyebrow>
-              <h2 data-reveal="words" className={`${H2} mt-4`}><Words text="Buat kamu yang pengin main beneran." /> <span className="text-[#858994]"><Words text="Bukan cuma wacana grup." from={6} /></span></h2>
+              <h2 data-reveal="words" className={H2}><Words text="Buat kamu yang pengin main beneran." /> <span className="text-[#858994]"><Words text="Bukan cuma wacana grup." from={6} /></span></h2>
               <p data-reveal="up" style={{ '--d': `${250}ms` } as CSSProperties} className="mt-6 text-[17px] leading-relaxed text-ink-soft">Dadakan Volleyball adalah komunitas voli yang rutin main di {location}. Jadwalnya jelas, timnya bisa kamu pilih, dan daftar pemainnya terbuka.</p>
               <div data-reveal="up" style={{ '--d': `${350}ms` } as CSSProperties} className="mt-10 grid grid-cols-3 gap-4 border-t border-black/10 pt-8">
                 <Stat to={MEMBERS} label="Member" />
@@ -183,7 +182,7 @@ export default function LandingPage() {
         </section>
 
         {/* MARQUEE */}
-        <div className="overflow-hidden bg-leaf py-6 text-forest" aria-hidden="true">
+        <div className="overflow-hidden bg-forest py-7 text-white" aria-hidden="true">
           <div className="flex w-max animate-marquee whitespace-nowrap text-[30px] font-bold tracking-[-0.03em] md:text-[44px]">
             {[0, 1].map(k => (
               <span key={k} className="flex">
@@ -231,9 +230,9 @@ export default function LandingPage() {
               <div className="mt-6"><Cta>Daftar Main</Cta></div>
             </div>
             <ul className="space-y-3 text-white/85">
-              <li><a href={CLUB_INFO.waLink} target="_blank" rel="noreferrer" className="hover:text-leaf">WhatsApp {CLUB_INFO.contactName}: {CLUB_INFO.contactPhone}</a></li>
-              <li><a href={CLUB_INFO.instagram} target="_blank" rel="noreferrer" className="hover:text-leaf">Instagram {CLUB_INFO.instagramHandle}</a></li>
-              <li><a href={maps} target="_blank" rel="noreferrer" className="hover:text-leaf">{location}</a></li>
+              <li><a href={CLUB_INFO.waLink} target="_blank" rel="noreferrer" className="hover:underline">WhatsApp {CLUB_INFO.contactName}: {CLUB_INFO.contactPhone}</a></li>
+              <li><a href={CLUB_INFO.instagram} target="_blank" rel="noreferrer" className="hover:underline">Instagram {CLUB_INFO.instagramHandle}</a></li>
+              <li><a href={maps} target="_blank" rel="noreferrer" className="hover:underline">{location}</a></li>
             </ul>
           </div>
           <p className="mt-14 border-t border-white/15 pt-6 text-[13px] text-white/60">© {new Date().getFullYear()} Dadakan Volleyball</p>
@@ -251,7 +250,7 @@ export default function LandingPage() {
 
 function Cta({ children, big, dark }: { children: ReactNode; big?: boolean; dark?: boolean }) {
   return (
-    <Link to={BOOKING} className={`inline-block rounded-full font-semibold transition ${big ? 'px-7 py-4' : 'px-5 py-3 text-[14px]'} ${dark ? 'bg-grass text-white hover:bg-forest' : 'bg-leaf text-forest hover:bg-white'}`}>{children}</Link>
+    <Link to={BOOKING} className={`inline-block rounded-full font-semibold transition ${big ? 'px-7 py-4' : 'px-5 py-3 text-[14px]'} ${dark ? 'bg-grass text-white hover:bg-forest' : 'bg-white text-forest hover:bg-court-100'}`}>{children}</Link>
   )
 }
 
@@ -262,15 +261,10 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
   ))}</>
 }
 
-function Eyebrow({ children }: { children: ReactNode }) {
-  return <p data-reveal="up" className="text-[14px] font-semibold text-[#66676c]">{children}</p>
-}
-
-function Head({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+function Head({ title, sub }: { eyebrow?: string; title: string; sub?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 data-reveal="words" className={`${H2} mt-3`}><Words text={title} /></h2>
+      <h2 data-reveal="words" className={H2}><Words text={title} /></h2>
       {sub && <p data-reveal="up" style={{ '--d': `${200}ms` } as CSSProperties} className="mt-4 text-[17px] leading-relaxed text-ink-soft">{sub}</p>}
     </div>
   )
@@ -350,8 +344,8 @@ function Slider({ children }: { children: ReactNode }) {
       <div ref={ref} tabIndex={0} aria-label="Daftar jadwal, geser ke samping"
         className="flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:px-10 [&::-webkit-scrollbar]:hidden">{children}</div>
       <div className="mt-5 flex justify-center gap-3">
-        <button onClick={() => go(-1)} aria-label="Jadwal sebelumnya" className="grid h-12 w-12 place-items-center rounded-full bg-white transition hover:bg-leaf"><Icon name="left" /></button>
-        <button onClick={() => go(1)} aria-label="Jadwal berikutnya" className="grid h-12 w-12 place-items-center rounded-full bg-white transition hover:bg-leaf"><Icon name="right" /></button>
+        <button onClick={() => go(-1)} aria-label="Jadwal sebelumnya" className="grid h-12 w-12 place-items-center rounded-full bg-white transition hover:bg-court-100"><Icon name="left" /></button>
+        <button onClick={() => go(1)} aria-label="Jadwal berikutnya" className="grid h-12 w-12 place-items-center rounded-full bg-white transition hover:bg-court-100"><Icon name="right" /></button>
       </div>
     </div>
   )

@@ -2,6 +2,8 @@ import { type Player, type Schedule, type Team } from '../lib/types'
 import { DP_STATUS } from '../lib/types'
 import { dpEnabled, effectiveDpStatus } from '../lib/utils'
 import { TEAM_THEME } from './theme'
+import { JERSEY } from './jersey'
+import JerseyIcon from './JerseyIcon'
 
 interface Props {
   team: Team
@@ -17,6 +19,7 @@ interface Props {
 
 export default function TeamCardV2({ team, players, core: coreSize, maxTeam, schedule, waitingFull, admin, onJoin, onEdit }: Props) {
   const t = TEAM_THEME[team]
+  const j = JERSEY[team]
   // Urutkan: core dulu, lalu reserve, masing-masing by created_at.
   const core = players.filter(p => p.roster === 'core')
   const reserve = players.filter(p => p.roster === 'reserve')
@@ -35,34 +38,34 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
     return (
     <li
       key={`${kind}-${index}`}
-      className={`flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 py-2 transition
-        ${p ? t.soft : 'bg-slate-50/70 border border-dashed border-slate-200'}`}
+      className={`flex min-h-[3rem] items-center gap-3 rounded-2xl px-3 py-2 transition
+        ${p ? 'bg-canvas' : 'border border-dashed border-black/15'}`}
     >
-      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold
-        ${p ? `${t.dot} text-white` : 'bg-slate-200 text-slate-400'}`}>
+      <span style={p ? { background: j.hex, color: j.on } : undefined} className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[12px] font-extrabold tabular-nums
+        ${p ? '' : 'bg-black/[.06] text-ink-muted'}`}>
         {kind === 'core' ? index + 1 : index + 1 + coreSize}
       </span>
-      <span className={`flex-1 truncate text-[14px] ${p ? 'font-semibold text-ink' : 'text-slate-300'}`}>
+      <span className={`flex-1 truncate text-[14px] ${p ? 'font-bold text-ink' : 'text-ink-muted'}`}>
         <span className="inline-flex flex-wrap items-center gap-1.5">
           {p ? p.name : 'Slot kosong'}
           {p && p.position === 'setter' && (
-            <span title="Toser / Setter" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-court-100 px-1.5 py-0.5 text-[10px] font-bold text-court-700">🙌 Toser</span>
+            <span title="Toser / Setter" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-[11px] font-bold text-white">Toser</span>
           )}
           {p && p.is_newbie && (
-            <span title="Pemain pemula" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-lime-100 px-1.5 py-0.5 text-[10px] font-bold text-lime-700">🌱 Newbie</span>
+            <span title="Pemain pemula" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-forest ring-1 ring-black/15">Newbie</span>
           )}
           {admin && p?.payment_method && (
-            <span className="inline-flex shrink-0 items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">{p.payment_method === 'cash' ? 'Cash' : 'QRIS'}</span>
+            <span className="inline-flex shrink-0 items-center rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-forest ring-1 ring-black/15">{p.payment_method === 'cash' ? 'Cash' : 'QRIS'}</span>
           )}
           {meta && (
-            <span title={`Status DP: ${meta.label}`} className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ring-1 ${meta.chip}`}>
-              {meta.emoji} {meta.short}
+            <span title={`Status DP: ${meta.label}`} className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${meta.chip}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.short}
             </span>
           )}
         </span>
       </span>
       {admin && p && (
-        <button onClick={() => onEdit?.(p)} className="shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-bold text-court-600 transition hover:bg-court-50 active:scale-95">Edit</button>
+        <button onClick={() => onEdit?.(p)} className="shrink-0 rounded-full bg-white px-4 py-2 text-[13px] font-bold text-forest ring-1 ring-black/15 transition hover:bg-forest hover:text-white active:scale-95">Edit</button>
       )}
     </li>
     )
@@ -74,34 +77,34 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
   return (
     <section className="v2-card overflow-hidden">
       {/* header */}
-      <div className="px-4 pt-4">
+      <div style={{ background: j.hex, color: j.on }} className="px-4 pb-4 pt-4">
         <div className="flex items-center gap-3">
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${t.dot} text-white text-sm font-black shadow-soft`}>{t.short[0]}</span>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white"><JerseyIcon team={team} className="h-8 w-auto" /></span>
           <div className="flex-1 min-w-0">
-            <h2 className="text-[15px] font-extrabold tracking-tight text-ink">{t.label}</h2>
-            <p className="text-[12px] text-ink-muted">{count} dari {maxTeam} pemain{reserve.length > 0 ? ` · ${reserve.length} cadangan` : ''}</p>
+            <h2 className="text-[20px] font-extrabold leading-tight tracking-[-0.03em]">{t.label}</h2>
+            <p className="text-[13px] font-semibold opacity-90 tabular-nums">{count} dari {maxTeam} pemain{reserve.length > 0 ? ` · ${reserve.length} cadangan` : ''}</p>
           </div>
         </div>
         {(noSetter || newbieCount > 0 || full || showDp) && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            {noSetter && <span className="v2-chip bg-amber-100 text-amber-700" title="Tim ini belum punya toser/setter">Butuh toser</span>}
-            {newbieCount > 0 && <span className="v2-chip bg-court-100 text-court-700" title="Jumlah pemain pemula di tim ini">🌱 {newbieCount} newbie</span>}
-            {showDp && <span className="v2-chip bg-emerald-100 text-emerald-700" title="Jumlah pemain yang sudah konfirmasi DP">💵 {paidCount}/{count} DP</span>}
-            {full && <span className="v2-chip bg-slate-100 text-ink-muted">Penuh</span>}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {noSetter && <span className="v2-chip bg-white text-red-700" title="Tim ini belum punya toser/setter">Butuh toser</span>}
+            {newbieCount > 0 && <span className="v2-chip bg-white text-forest" title="Jumlah pemain pemula di tim ini">{newbieCount} newbie</span>}
+            {showDp && <span className="v2-chip bg-white text-forest" title="Jumlah pemain yang sudah konfirmasi DP">{paidCount}/{count} DP</span>}
+            {full && <span className="v2-chip bg-white text-forest">Penuh</span>}
           </div>
         )}
       </div>
 
       {/* progress */}
-      <div className="px-4 pt-3">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div className={`h-full rounded-full ${t.bar} transition-all duration-500`} style={{ width: `${pct}%` }} />
+      <div className="px-4 pt-4">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/10">
+          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: j.hex }} />
         </div>
       </div>
 
       {/* inti */}
       <div className="px-4 pt-4">
-        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-muted">Pemain Inti</p>
+        <p className="mb-1.5 text-[13px] font-bold text-ink-soft">Pemain inti</p>
         <ol className="grid grid-cols-1 gap-1.5">
           {Array.from({ length: coreSize }, (_, i) => slot(core[i], i, 'core'))}
         </ol>
@@ -110,8 +113,8 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
       {/* cadangan */}
       {showReserve && reserveSlots > 0 && (
         <div className="px-4 pt-4">
-          <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-            🔁 Cadangan <span className="font-medium normal-case tracking-normal text-slate-400">(main set 2 / sesuai kondisi)</span>
+          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink-soft">
+            Cadangan <span className="font-medium text-ink-muted">(main set 2 / sesuai kondisi)</span>
           </p>
           <ol className="grid grid-cols-1 gap-1.5">
             {Array.from({ length: reserveSlots }, (_, i) => slot(reserve[i], i, 'reserve'))}
@@ -138,7 +141,7 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
             <button
               disabled={blocked}
               onClick={() => onJoin(team)}
-              className={`v2-btn ${full ? '' : t.grad} shadow-soft disabled:bg-slate-100 disabled:text-slate-400`}
+              className="v2-btn disabled:!bg-black/10 disabled:!text-ink-muted"
             >
               {label}
             </button>

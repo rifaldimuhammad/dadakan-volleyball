@@ -14,15 +14,15 @@ export function PaySection() {
       <div className="p-7 md:p-11">
         <h2 className="text-[36px] font-extrabold leading-[1] tracking-[-0.05em] md:text-[56px]">Scan, bayar, main.</h2>
         <p className="mt-5 text-[16px] text-white/80">Iuran sekali main</p>
-        <p className="text-[46px] font-extrabold leading-none tracking-[-0.05em] text-leaf md:text-[64px]">{pay.htm}</p>
+        <p className="text-[46px] font-extrabold leading-none tracking-[-0.05em] text-white md:text-[64px]">{pay.htm}</p>
         {pay.note && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/80">{pay.note}</p>}
         <div className="mt-7 flex flex-wrap gap-3">
-          <button onClick={() => setOpen(true)} className="rounded-full bg-white px-7 py-4 text-[16px] font-bold text-forest transition hover:bg-leaf">Perbesar QRIS</button>
+          <button onClick={() => setOpen(true)} className="rounded-full bg-white px-7 py-4 text-[16px] font-bold text-forest transition hover:bg-court-100">Perbesar QRIS</button>
           <a href={pay.qrisImage} download target="_blank" rel="noreferrer" className="rounded-full border-2 border-white/50 px-7 py-[14px] text-[16px] font-bold transition hover:border-white">Simpan gambar</a>
         </div>
         <SpikeArt className="mt-6 hidden w-full max-w-[300px] md:block" />
       </div>
-      <div className="grid place-items-center bg-leaf p-8 md:p-10">
+      <div className="grid place-items-center bg-court-100 p-8 md:p-10">
         <button onClick={() => setOpen(true)} aria-label="Perbesar QRIS" className="pay-ticket w-full max-w-[280px] rounded-[26px] bg-white p-4 text-forest shadow-[0_24px_50px_rgb(23_24_28/.35)]">
           <img src={pay.qrisImage} alt={`QRIS ${pay.qrisName}`} loading="lazy" className="aspect-[5/7] w-full rounded-[16px] object-contain" />
           <span className="mt-3 block border-t-2 border-dashed border-black/20 pt-3 text-[15px] font-extrabold leading-tight">{pay.qrisName}</span>

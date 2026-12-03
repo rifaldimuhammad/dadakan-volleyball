@@ -76,7 +76,7 @@ export default function ScheduleFormV2({
       </div>
 
       {/* kapasitas per tim */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3">
+      <div className="rounded-2xl border border-black/10 bg-canvas p-3">
         <p className="mb-2 text-[13px] font-bold text-ink">Kapasitas per Tim</p>
         <div className="grid grid-cols-3 gap-2">
           <div>
@@ -99,7 +99,7 @@ export default function ScheduleFormV2({
 
       {/* down payment (DP) */}
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3">
-        <p className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink">💵 Down Payment (DP)</p>
+        <p className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink">Down Payment (DP)</p>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="v2-label">Nominal DP (Rp)</label>
@@ -128,8 +128,8 @@ export default function ScheduleFormV2({
               onClick={() => set('status', s)}
               className={`rounded-2xl border px-4 py-3 text-sm font-semibold transition
                 ${f.status === s
-                  ? 'border-court-500 bg-court-50 text-court-700 ring-2 ring-court-500/20'
-                  : 'border-slate-200 bg-white text-ink-muted hover:bg-slate-50'}`}
+                  ? 'border-transparent bg-forest text-white'
+                  : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}
             >
               {s === 'active' ? 'Aktif' : 'Tidak Aktif'}
             </button>

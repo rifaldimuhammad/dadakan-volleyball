@@ -22,7 +22,7 @@ function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; d
         {([['qris', 'QRIS'], ['cash', 'Cash']] as const).map(([k, label]) => (
           <button key={k} type="button" disabled={disabled} aria-pressed={value === k} onClick={() => onPick(k)}
             className={`rounded-2xl border px-3 py-2.5 text-sm font-bold transition disabled:opacity-40
-              ${value === k ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 bg-white text-ink-muted hover:bg-slate-50'}`}>{label}</button>
+              ${value === k ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>{label}</button>
         ))}
       </div>
     </div>
@@ -109,7 +109,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     const t = setTimeout(() => document.getElementById('simulasi')?.scrollIntoView(), 300)
     return () => clearTimeout(t)
   }, [state, admin])
-  const theme = admin ? '' : 'theme-dvt'
+  const theme = 'theme-dvt'
   const back = admin ? '/admin' : '/jadwal'
   const cap = capacityOf(schedule)   // { core, maxTeam, reserve, maxWaiting }
 
@@ -285,21 +285,21 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     <div className={`v2-root min-h-screen bg-canvas ${admin ? 'pb-16' : 'pb-32'} ${theme}`}>
       {/* header */}
       {admin ? (
-      <div className="bg-gradient-to-br from-court-600 to-indigo-700 px-4 pb-10 pt-6 text-white">
+      <div className="rounded-b-[32px] bg-forest px-4 pb-12 pt-6 text-white">
         <div className="mx-auto max-w-5xl">
-          <Link to={back} className="inline-flex items-center gap-1 text-sm font-medium text-white/80 transition hover:text-white"><span>←</span> Kembali</Link>
-          <div className="mt-4 space-y-1">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight">{fmtDate(schedule.date)}</h1>
-            <p className="flex items-center gap-1.5 text-[15px] text-white/85"><span>🕒</span> {fmtTime(schedule.start_time, schedule.end_time)}</p>
-            <p className="flex items-center gap-1.5 text-[15px] text-white/85"><span>📍</span> {schedule.location}</p>
+          <Link to={back} className="inline-flex items-center gap-1 text-sm font-medium text-white/80 transition hover:text-white"><Icon name="left" small /> Kembali</Link>
+          <div className="mt-4 space-y-1.5">
+            <h1 className="text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em]">{fmtDate(schedule.date)}</h1>
+            <p className="flex items-center gap-1.5 text-[15px] text-white/85"><Icon name="clock" small /> {fmtTime(schedule.start_time, schedule.end_time)}</p>
+            <p className="flex items-center gap-1.5 text-[15px] text-white/85"><Icon name="pin" small /> {schedule.location}</p>
           </div>
           {schedule.maps_url && (
-            <a href={schedule.maps_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-court-700 shadow-soft transition active:scale-95">
-              <span>🗺️</span> Buka di Google Maps
+            <a href={schedule.maps_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-forest transition active:scale-95">
+              <Icon name="pin" small /> Buka di Google Maps
             </a>
           )}
           <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold backdrop-blur">
-            <span>👥</span> {activeTotal} pemain{waitingList.length > 0 ? ` · ${waitingList.length} waiting` : ''}
+            <Icon name="users" small /> {activeTotal} pemain{waitingList.length > 0 ? ` · ${waitingList.length} waiting` : ''}
           </div>
         </div>
       </div>
@@ -340,9 +340,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           <section className="v2-card animate-fade-up overflow-hidden">
             <div className="flex items-center justify-between gap-2 px-4 pt-4">
               <div className="flex items-center gap-2.5">
-                <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-black ${admin ? 'bg-emerald-500 text-white shadow-soft' : 'bg-forest text-leaf'}`}>{admin ? '💵' : <Icon name="card" />}</span>
+                <span className={`grid h-10 w-10 place-items-center rounded-full bg-forest text-white`}><Icon name="card" small /></span>
                 <div>
-                  <h2 className="text-[15px] font-extrabold tracking-tight text-ink">Status DP</h2>
+                  <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">Status DP</h2>
                   <p className="text-[12px] text-ink-muted">
                     {(schedule.dp_amount ?? 0) > 0 && <>DP {fmtRupiah(schedule.dp_amount!)} · </>}
                     {dl ? <span className={dl.passed ? 'font-semibold text-amber-600' : ''}>Tenggat {dl.text}</span> : 'Tanpa tenggat'}
@@ -350,22 +350,22 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 </div>
               </div>
               {admin && (
-                <button onClick={openLog} className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px] font-bold text-ink-muted transition hover:bg-slate-50 active:scale-95">🕑 Riwayat</button>
+                <button onClick={openLog} className="shrink-0 rounded-full bg-court-100 px-3.5 py-2 text-[13px] font-bold text-forest transition hover:bg-court-100/70 active:scale-95">Riwayat</button>
               )}
             </div>
             <div className="grid grid-cols-5 gap-1.5 px-4 py-4 text-center">
               {([['unpaid', dpUnpaid], ['paid', dpPaid], ['paid_full', dpLunas], ['expired', dpExpired], ['cancelled', dpCancelled]] as const).map(([k, n]) => (
                 <div key={k} className={`rounded-xl px-1 py-2 ${admin ? `ring-1 ${DP_STATUS[k].chip}` : 'bg-canvas text-ink'}`}>
-                  <p className="text-lg font-black leading-none">{n}</p>
+                  <p className="text-[22px] font-extrabold leading-none tabular-nums">{n}</p>
                   {admin
-                    ? <p className="mt-1 text-[9px] font-bold uppercase tracking-wide">{DP_STATUS[k].short}</p>
-                    : <p className="mt-1.5 flex items-center justify-center gap-1 text-[10px] font-medium text-ink-muted sm:text-[12px]"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DP_STATUS[k].dot}`} />{DP_STATUS[k].short}</p>}
+                    ? <p className="mt-1.5 text-[11px] font-bold tracking-tight">{DP_STATUS[k].short}</p>
+                    : <p className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-medium text-ink-muted sm:text-[12px]"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DP_STATUS[k].dot}`} />{DP_STATUS[k].short}</p>}
                 </div>
               ))}
             </div>
             {dl?.passed && dpUnpaid === 0 && dpExpired > 0 && admin && (
               <p className="mx-4 mb-4 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-700">
-                ⏰ Tenggat lewat — {dpExpired} pemain belum DP ditandai Expired. Buka Edit untuk menggeser ke waiting / batalkan / perpanjang.
+                Tenggat lewat — {dpExpired} pemain belum DP ditandai Expired. Buka Edit untuk menggeser ke waiting / batalkan / perpanjang.
               </p>
             )}
           </section>
@@ -385,15 +385,15 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
         {admin && (
           <section className="v2-card overflow-hidden animate-fade-up">
             <div className="flex items-center gap-3 px-4 pt-4">
-              <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-black ${admin ? 'bg-slate-500 text-white shadow-soft' : 'bg-forest text-leaf'}`}>{admin ? '⏳' : <Icon name="clock" />}</span>
+              <span className={`grid h-10 w-10 place-items-center rounded-full bg-forest text-white`}><Icon name="clock" small /></span>
               <div className="flex-1">
-                <h2 className="text-[15px] font-extrabold tracking-tight text-ink">Waiting List</h2>
+                <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">Waiting List</h2>
                 <p className="text-[12px] text-ink-muted">Maks {cap.maxWaiting}/tim · cadangan darurat kalau ada yang batal</p>
               </div>
             </div>
             <div className="space-y-3 px-4 py-4">
               {waitingList.length === 0 && (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-center text-[13px] text-slate-400">Belum ada yang menunggu</div>
+                <div className="rounded-xl border border-dashed border-black/10 bg-canvas px-3 py-3 text-center text-[13px] text-ink-muted">Belum ada yang menunggu</div>
               )}
               {ORDER.map(tk => {
                 const q = teamWaiting(tk)
@@ -402,22 +402,22 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                   <div key={tk}>
                     <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                       <span className={`h-2.5 w-2.5 rounded-full ${th(tk).dot}`} /> {th(tk).label}
-                      <span className="font-medium normal-case tracking-normal text-slate-400">{q.length}/{cap.maxWaiting}</span>
+                      <span className="font-medium normal-case tracking-normal text-ink-muted">{q.length}/{cap.maxWaiting}</span>
                     </p>
                     <ol className="grid grid-cols-1 gap-1.5">
                       {q.map((p, i) => (
-                        <li key={p.id} className={`flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 py-2 ${admin ? 'bg-slate-50' : 'bg-canvas'}`}>
-                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${admin ? 'bg-slate-300 text-white' : 'bg-white text-ink-soft'}`}>{i + 1}</span>
+                        <li key={p.id} className={`flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 py-2 ${'bg-canvas'}`}>
+                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${'bg-white text-ink-soft'}`}>{i + 1}</span>
                           <span className="flex-1 min-w-0 text-[14px] font-semibold text-ink">
                             <span className="flex flex-wrap items-center gap-1.5">
                               <span className="truncate">{p.name}</span>
-                              {p.position === 'setter' && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${admin ? 'bg-court-100 text-court-700' : 'bg-white text-ink-soft'}`}>{admin && '🙌 '}Toser</span>}
-                              {p.is_newbie && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${admin ? 'bg-lime-100 text-lime-700' : 'bg-white text-ink-soft'}`}>{admin && '🌱 '}Newbie</span>}
+                              {p.position === 'setter' && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${admin ? 'bg-forest text-white' : 'bg-white text-ink-soft'}`}>Toser</span>}
+                              {p.is_newbie && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${admin ? 'bg-court-100 text-forest' : 'bg-white text-ink-soft'}`}>Newbie</span>}
                             </span>
-                            {admin && <span className="block text-[11px] font-normal text-ink-muted">⏳ masuk waiting {fmtDateTime(p.created_at)}</span>}
+                            {admin && <span className="block text-[12px] font-normal text-ink-muted">masuk waiting {fmtDateTime(p.created_at)}</span>}
                           </span>
                           {admin && (
-                            <button onClick={() => openAssign(p)} className="shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-bold text-court-600 transition hover:bg-court-50 active:scale-95">Update</button>
+                            <button onClick={() => openAssign(p)} className="shrink-0 rounded-full bg-forest px-4 py-2 text-[13px] font-bold text-white transition hover:bg-black active:scale-95">Update</button>
                           )}
                         </li>
                       ))}
@@ -489,22 +489,22 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                     return (
                       <button key={pos.key} type="button" disabled={disabled} onClick={() => setPosition(pos.key)}
                         className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
-                          ${activeSel ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}
+                          ${activeSel ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                           ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}>
                         {admin ? <span>{pos.emoji}</span> : <Icon name={pos.key === 'setter' ? 'users' : 'bolt'} small />} {pos.label}
                       </button>
                     )
                   })}
                 </div>
-                {mustBeSetter && <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-700">{admin && '🙌 '}Slot inti terakhir tim ini wajib Toser/Setter — tim belum punya toser.</p>}
+                {mustBeSetter && <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-700">Slot inti terakhir tim ini wajib Toser/Setter — tim belum punya toser.</p>}
               </div>
               <div>
                 <label className="v2-label">Level Main</label>
                 <button type="button" onClick={() => setNewbie(v => !v)}
                   className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition
-                    ${newbie ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}`}>
-                  <span className="inline-flex items-center gap-2">{admin ? (newbie ? '🌱' : '🏐') : <Icon name="sprout" small />} Saya masih newbie / baru belajar</span>
-                  <span className={`grid h-5 w-5 place-items-center rounded-md border text-[11px] ${newbie ? 'border-court-500 bg-court-500 text-white' : 'border-slate-300 text-transparent'}`}>✓</span>
+                    ${newbie ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
+                  <span className="inline-flex items-center gap-2">{admin ? (newbie ? '' : '🏐') : <Icon name="sprout" small />} Saya masih newbie / baru belajar</span>
+                  <span className={`grid h-5 w-5 place-items-center rounded-md border text-[11px] ${newbie ? 'border-forest bg-forest text-white' : 'border-slate-300 text-transparent'}`}>✓</span>
                 </button>
                 <p className="mt-1 text-[12px] text-ink-muted">Opsional — bantu panitia menyebar pemain pemula merata ke tiap tim.</p>
               </div>
@@ -515,9 +515,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                     {ORDER.map(k => (
                       <button key={k} type="button" onClick={() => setTeam(k)}
                         className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
-                          ${team === k ? `border-transparent ring-2 ring-court-500/30 ${th(k).soft} ${th(k).text}` : 'border-slate-200 text-ink-muted hover:bg-slate-50'}`}>
+                          ${team === k ? `border-transparent ring-2 ring-forest ${th(k).soft} text-ink` : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
                         <span className={`h-3 w-3 rounded-full ${th(k).dot}`} /> {th(k).short}
-                        {teamFull(k) && <span className="text-[10px]">penuh</span>}
+                        {teamFull(k) && <span className="text-[11px]">penuh</span>}
                       </button>
                     ))}
                   </div>
@@ -544,18 +544,18 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
               <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.511 5.26l-.999 3.648 3.736-.979zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
               Chat {edit.phone} di WhatsApp
             </a>
-          ) : <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-ink-muted">Tidak ada nomor telepon.</p>}
+          ) : <p className="rounded-2xl bg-canvas px-4 py-3 text-sm text-ink-muted">Tidak ada nomor telepon.</p>}
 
           {/* Riwayat tanggal: booking / masuk waiting / konfirmasi DP */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-[13px]">
+          <div className="rounded-2xl border border-black/10 bg-canvas px-4 py-3 text-[13px]">
             <div className="flex items-center justify-between gap-3 py-0.5">
               <span className="font-semibold text-ink-muted">
-                {edit.roster === 'waiting' ? '⏳ Masuk waiting' : '📝 Tanggal booking'}
+                {edit.roster === 'waiting' ? 'Masuk waiting' : '📝 Tanggal booking'}
               </span>
               <span className="font-bold text-ink">{fmtDateTime(edit.created_at) ?? '—'}</span>
             </div>
             {edit.roster !== 'waiting' && (
-              <div className="mt-1 flex items-center justify-between gap-3 border-t border-slate-200/70 py-0.5 pt-1.5">
+              <div className="mt-1 flex items-center justify-between gap-3 border-t border-black/10 py-0.5 pt-1.5">
                 <span className="font-semibold text-ink-muted">🟢 Konfirmasi DP</span>
                 <span className={`font-bold ${edit.dp_confirmed_at ? 'text-emerald-600' : 'text-ink-muted'}`}>
                   {fmtDateTime(edit.dp_confirmed_at) ?? 'Belum DP'}
@@ -573,7 +573,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 return (
                   <button key={s} type="button" onClick={() => setEDp(s)}
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-bold transition
-                      ${sel ? `border-transparent ring-2 ring-court-500/30 ${meta.chip}` : 'border-slate-200 text-ink-muted hover:bg-slate-50'}`}>
+                      ${sel ? `border-transparent ring-2 ring-forest ${meta.chip}` : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
                     <span>{meta.emoji}</span> {meta.label}
                   </button>
                 )
@@ -587,7 +587,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             )}
             {eDp === 'paid' && (
               <button type="button" onClick={() => setEDp('paid_full')}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-court-600 px-4 py-3 text-sm font-black text-white shadow-soft transition active:scale-[0.99]">
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-forest px-4 py-3 text-sm font-black text-white shadow-soft transition active:scale-[0.99]">
                 ✅ Tandai Lunas (bayar penuh)
               </button>
             )}
@@ -601,9 +601,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             <label className="v2-label">Level Main</label>
             <button type="button" onClick={() => setENewbie(v => !v)}
               className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-bold transition
-                ${eNewbie ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}`}>
-              <span className="inline-flex items-center gap-2">{eNewbie ? '🌱 Newbie / baru belajar' : '🏐 Sudah bisa main'}</span>
-              <span className="text-[11px] font-semibold text-slate-400">ketuk untuk ubah</span>
+                ${eNewbie ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
+              <span className="inline-flex items-center gap-2">{eNewbie ? 'Newbie / baru belajar' : '🏐 Sudah bisa main'}</span>
+              <span className="text-[11px] font-semibold text-ink-muted">ketuk untuk ubah</span>
             </button>
           </div>
 
@@ -618,10 +618,10 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 return (
                   <button key={k} type="button" disabled={destFull} onClick={() => { setETeam(k); setSwapWith('') }}
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
-                      ${selected ? `border-transparent ring-2 ring-court-500/30 ${th(k).soft} ${th(k).text}` : 'border-slate-200 text-ink-muted hover:bg-slate-50'}
+                      ${selected ? `border-transparent ring-2 ring-forest ${th(k).soft} text-ink` : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                       ${destFull ? 'cursor-not-allowed opacity-40' : ''}`}>
                     <span className={`h-3 w-3 rounded-full ${th(k).dot}`} /> {th(k).short}
-                    {destFull && <span className="text-[10px]">penuh</span>}
+                    {destFull && <span className="text-[11px]">penuh</span>}
                   </button>
                 )
               })}
@@ -630,7 +630,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
 
           {/* TUKAR pemain — untuk kasus tim tujuan penuh (ratakan newbie dsb) */}
           <div>
-            <label className="v2-label">🔁 Tukar dengan pemain tim lain</label>
+            <label className="v2-label">Tukar dengan pemain tim lain</label>
             <p className="mb-1.5 text-[12px] text-ink-muted">Pakai ini kalau tim tujuan penuh — tukar posisi {edit.name} dengan salah satu pemain di tim lain.</p>
             <select
               className="v2-input" value={swapWith}
@@ -649,7 +649,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 )
               })}
             </select>
-            {swapWith && <p className="mt-1.5 rounded-xl bg-court-50 px-3 py-2 text-[12px] font-medium text-court-700">Mode tukar aktif — pilihan tim/posisi di atas diabaikan; keduanya hanya bertukar tim.</p>}
+            {swapWith && <p className="mt-1.5 rounded-xl bg-court-50 px-3 py-2 text-[12px] font-medium text-forest">Mode tukar aktif — pilihan tim/posisi di atas diabaikan; keduanya hanya bertukar tim.</p>}
           </div>
 
           {/* ubah posisi */}
@@ -661,7 +661,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 return (
                   <button key={pos.key} type="button" disabled={!!swapWith} onClick={() => setEPos(pos.key)}
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
-                      ${activeSel ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}
+                      ${activeSel ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                       ${swapWith ? 'cursor-not-allowed opacity-40' : ''}`}>
                     <span>{pos.emoji}</span> {pos.label}
                   </button>
@@ -691,11 +691,11 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           <p className="text-[13px] text-ink-soft">Pindahkan <b className="text-ink">{assign.name}</b> dari waiting list ke sebuah tim. Otomatis jadi inti kalau masih ada slot inti, atau cadangan.</p>
 
           {/* Status DP pemain waiting — konfirmasi di sini biar bisa langsung ditukar */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+          <div className="rounded-2xl border border-black/10 bg-canvas p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="v2-label mb-0">Status pembayaran</span>
               <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                assign.dp_status === 'paid_full' ? 'bg-court-100 text-court-700'
+                assign.dp_status === 'paid_full' ? 'bg-court-100 text-forest'
                 : assign.dp_status === 'paid' ? 'bg-emerald-100 text-emerald-700'
                 : assign.dp_status === 'cancelled' ? 'bg-slate-200 text-slate-600'
                 : assign.dp_status === 'expired' ? 'bg-amber-100 text-amber-700'
@@ -712,7 +712,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 🟢 Konfirmasi DP
               </button>
               <button type="button" disabled={aDpBusy || assign.dp_status === 'paid_full'} onClick={() => setWaitingDp('paid_full')}
-                className="rounded-xl border border-court-200 bg-court-50 px-3 py-2 text-[13px] font-bold text-court-700 transition hover:bg-court-100 active:scale-[0.99] disabled:opacity-40">
+                className="rounded-xl border border-court-200 bg-court-50 px-3 py-2 text-[13px] font-bold text-forest transition hover:bg-court-100 active:scale-[0.99] disabled:opacity-40">
                 ✅ Tandai Lunas
               </button>
             </div>
@@ -721,7 +721,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             )}
             {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
               <button type="button" disabled={aDpBusy} onClick={() => setWaitingDp('unpaid')}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-40">
+                className="mt-2 w-full rounded-xl border border-black/10 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition hover:bg-canvas active:scale-[0.99] disabled:opacity-40">
                 ↩️ Batalkan status DP (balik Belum DP)
               </button>
             )}
@@ -734,10 +734,10 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 return (
                   <button key={k} type="button" disabled={full} onClick={() => setATeam(k)}
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
-                      ${aTeam === k ? `border-transparent ring-2 ring-court-500/30 ${th(k).soft} ${th(k).text}` : 'border-slate-200 text-ink-muted hover:bg-slate-50'}
+                      ${aTeam === k ? `border-transparent ring-2 ring-forest ${th(k).soft} text-ink` : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                       ${full ? 'cursor-not-allowed opacity-40' : ''}`}>
-                    <span className={`h-3 w-3 rounded-full ${th(k).dot}`} /> {th(k).short} <span className="text-[10px] text-slate-400">{teamActive(k).length}/{cap.maxTeam}</span>
-                    {full && <span className="text-[10px]">penuh</span>}
+                    <span className={`h-3 w-3 rounded-full ${th(k).dot}`} /> {th(k).short} <span className="text-[11px] text-ink-muted">{teamActive(k).length}/{cap.maxTeam}</span>
+                    {full && <span className="text-[11px]">penuh</span>}
                   </button>
                 )
               })}
@@ -756,13 +756,13 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
               <div className="rounded-2xl border border-court-100 bg-court-50/50 p-3">
                 <label className="v2-label flex items-center gap-1.5">
                   🔄 Tukar dengan pemain tim
-                  <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${assign.dp_status === 'paid_full' ? 'bg-court-100 text-court-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                  <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${assign.dp_status === 'paid_full' ? 'bg-court-100 text-forest' : 'bg-emerald-100 text-emerald-700'}`}>
                     {assign.dp_status === 'paid_full' ? '✅ Lunas' : '🟢 Sudah DP'}
                   </span>
                 </label>
                 <p className="mb-2 text-[12px] text-ink-soft"><b className="text-ink">{assign.name}</b> naik ke slot pemain terpilih; pemain itu turun ke waiting list. Datanya tidak dihapus.</p>
                 {teamPlayers.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-slate-200 bg-white/60 px-3 py-3 text-center text-[12px] text-slate-400">Belum ada pemain inti/cadangan untuk ditukar.</p>
+                  <p className="rounded-xl border border-dashed border-black/10 bg-white/60 px-3 py-3 text-center text-[12px] text-ink-muted">Belum ada pemain inti/cadangan untuk ditukar.</p>
                 ) : (
                   <>
                     <select className="v2-input" value={swapTarget} onChange={e => setSwapTarget(e.target.value)}>
@@ -803,21 +803,21 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           {log === null ? (
             <div className="space-y-2">{[0, 1, 2, 3].map(i => <div key={i} className="v2-skeleton h-12" />)}</div>
           ) : log.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-6 text-center text-[13px] text-slate-400">Belum ada riwayat.</p>
+            <p className="rounded-xl border border-dashed border-black/10 bg-canvas px-3 py-6 text-center text-[13px] text-ink-muted">Belum ada riwayat.</p>
           ) : (
             <ol className="max-h-[60vh] space-y-1.5 overflow-y-auto">
               {log.map(ev => {
-                const ico: Record<string, string> = { register: '➕', dp_confirm: '🟢', lunas: '✅', dp_unpaid: '↩️', expire: '⏰', cancel: '⚫', uncancel: '♻️', move_team: '🔀', move_roster: '🔁', swap_waiting: '🔄', delete: '🗑️' }
+                const ico: Record<string, string> = { register: '➕', dp_confirm: '🟢', lunas: '✅', dp_unpaid: '↩️', expire: '', cancel: '⚫', uncancel: '♻️', move_team: '🔀', move_roster: '', swap_waiting: '🔄', delete: '🗑️' }
                 return (
-                  <li key={ev.id} className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3 py-2">
+                  <li key={ev.id} className="flex items-start gap-2.5 rounded-xl bg-canvas px-3 py-2">
                     <span className="mt-0.5 shrink-0 text-[15px]">{ico[ev.kind] ?? '•'}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-semibold text-ink">{ev.player_name ?? '—'}</p>
                       <p className="text-[12px] text-ink-muted">{ev.detail}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-[11px] font-medium text-slate-400">{new Date(ev.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
-                      <p className={`text-[10px] font-bold uppercase ${ev.actor === 'admin' ? 'text-court-500' : ev.actor === 'public' ? 'text-slate-400' : 'text-slate-300'}`}>{ev.actor}</p>
+                      <p className="text-[11px] font-medium text-ink-muted">{new Date(ev.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+                      <p className={`text-[11px] font-bold uppercase ${ev.actor === 'admin' ? 'text-court-500' : ev.actor === 'public' ? 'text-ink-muted' : 'text-ink-muted'}`}>{ev.actor}</p>
                     </div>
                   </li>
                 )
