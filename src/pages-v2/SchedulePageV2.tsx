@@ -491,7 +491,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                         className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
                           ${activeSel ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                           ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}>
-                        {admin ? <span>{pos.emoji}</span> : <Icon name={pos.key === 'setter' ? 'users' : 'bolt'} small />} {pos.label}
+                        <Icon name={pos.key === 'setter' ? 'users' : 'bolt'} small /> {pos.label}
                       </button>
                     )
                   })}
@@ -503,7 +503,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 <button type="button" onClick={() => setNewbie(v => !v)}
                   className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition
                     ${newbie ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
-                  <span className="inline-flex items-center gap-2">{admin ? (newbie ? '' : '🏐') : <Icon name="sprout" small />} Saya masih newbie / baru belajar</span>
+                  <span className="inline-flex items-center gap-2"><Icon name="sprout" small /> Saya masih newbie / baru belajar</span>
                   <span className={`grid h-5 w-5 place-items-center rounded-md border text-[11px] ${newbie ? 'border-forest bg-forest text-white' : 'border-slate-300 text-transparent'}`}>✓</span>
                 </button>
                 <p className="mt-1 text-[12px] text-ink-muted">Opsional — bantu panitia menyebar pemain pemula merata ke tiap tim.</p>
@@ -550,13 +550,13 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           <div className="rounded-2xl border border-black/10 bg-canvas px-4 py-3 text-[13px]">
             <div className="flex items-center justify-between gap-3 py-0.5">
               <span className="font-semibold text-ink-muted">
-                {edit.roster === 'waiting' ? 'Masuk waiting' : '📝 Tanggal booking'}
+                {edit.roster === 'waiting' ? 'Masuk waiting' : 'Tanggal booking'}
               </span>
               <span className="font-bold text-ink">{fmtDateTime(edit.created_at) ?? '—'}</span>
             </div>
             {edit.roster !== 'waiting' && (
               <div className="mt-1 flex items-center justify-between gap-3 border-t border-black/10 py-0.5 pt-1.5">
-                <span className="font-semibold text-ink-muted">🟢 Konfirmasi DP</span>
+                <span className="font-semibold text-ink-muted">Konfirmasi DP</span>
                 <span className={`font-bold ${edit.dp_confirmed_at ? 'text-emerald-600' : 'text-ink-muted'}`}>
                   {fmtDateTime(edit.dp_confirmed_at) ?? 'Belum DP'}
                 </span>
@@ -574,21 +574,21 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                   <button key={s} type="button" onClick={() => setEDp(s)}
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-bold transition
                       ${sel ? `border-transparent ring-2 ring-forest ${meta.chip}` : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
-                    <span>{meta.emoji}</span> {meta.label}
+                    <span className={`h-2.5 w-2.5 rounded-full ${meta.dot}`} />{meta.label}
                   </button>
                 )
               })}
             </div>
             {(eDp === 'unpaid' || eDp === 'expired') && (
               <button type="button" onClick={() => setEDp('paid')}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-white shadow-soft transition active:scale-[0.99]">
-                🟢 Konfirmasi DP sekarang
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-forest px-4 py-3.5 text-sm font-extrabold text-white transition active:scale-[0.99]">
+                Konfirmasi DP sekarang
               </button>
             )}
             {eDp === 'paid' && (
               <button type="button" onClick={() => setEDp('paid_full')}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-forest px-4 py-3 text-sm font-black text-white shadow-soft transition active:scale-[0.99]">
-                ✅ Tandai Lunas (bayar penuh)
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-3.5 text-sm font-extrabold text-forest ring-2 ring-forest transition active:scale-[0.99]">
+                Tandai Lunas (bayar penuh)
               </button>
             )}
             {(eDp === 'paid' || eDp === 'paid_full') && <PayMethod value={ePay} onPick={setEPay} />}
@@ -602,7 +602,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             <button type="button" onClick={() => setENewbie(v => !v)}
               className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-bold transition
                 ${eNewbie ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
-              <span className="inline-flex items-center gap-2">{eNewbie ? 'Newbie / baru belajar' : '🏐 Sudah bisa main'}</span>
+              <span className="inline-flex items-center gap-2">{eNewbie ? 'Newbie / baru belajar' : 'Sudah bisa main'}</span>
               <span className="text-[11px] font-semibold text-ink-muted">ketuk untuk ubah</span>
             </button>
           </div>
@@ -663,7 +663,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                     className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
                       ${activeSel ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}
                       ${swapWith ? 'cursor-not-allowed opacity-40' : ''}`}>
-                    <span>{pos.emoji}</span> {pos.label}
+                    {pos.label}
                   </button>
                 )
               })}
@@ -709,11 +709,11 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" disabled={aDpBusy || assign.dp_status === 'paid'} onClick={() => setWaitingDp('paid')}
                 className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[13px] font-bold text-emerald-700 transition hover:bg-emerald-100 active:scale-[0.99] disabled:opacity-40">
-                🟢 Konfirmasi DP
+                Konfirmasi DP
               </button>
               <button type="button" disabled={aDpBusy || assign.dp_status === 'paid_full'} onClick={() => setWaitingDp('paid_full')}
                 className="rounded-xl border border-court-200 bg-court-50 px-3 py-2 text-[13px] font-bold text-forest transition hover:bg-court-100 active:scale-[0.99] disabled:opacity-40">
-                ✅ Tandai Lunas
+                Tandai Lunas
               </button>
             </div>
             {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
@@ -722,7 +722,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
               <button type="button" disabled={aDpBusy} onClick={() => setWaitingDp('unpaid')}
                 className="mt-2 w-full rounded-xl border border-black/10 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition hover:bg-canvas active:scale-[0.99] disabled:opacity-40">
-                ↩️ Batalkan status DP (balik Belum DP)
+                Batalkan status DP (balik Belum DP)
               </button>
             )}
           </div>
@@ -755,9 +755,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             return (
               <div className="rounded-2xl border border-court-100 bg-court-50/50 p-3">
                 <label className="v2-label flex items-center gap-1.5">
-                  🔄 Tukar dengan pemain tim
+                  Tukar dengan pemain tim
                   <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${assign.dp_status === 'paid_full' ? 'bg-court-100 text-forest' : 'bg-emerald-100 text-emerald-700'}`}>
-                    {assign.dp_status === 'paid_full' ? '✅ Lunas' : '🟢 Sudah DP'}
+                    {assign.dp_status === 'paid_full' ? 'Lunas' : 'Sudah DP'}
                   </span>
                 </label>
                 <p className="mb-2 text-[12px] text-ink-soft"><b className="text-ink">{assign.name}</b> naik ke slot pemain terpilih; pemain itu turun ke waiting list. Datanya tidak dihapus.</p>
@@ -792,7 +792,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
 
           <button type="button" onClick={() => { const p = assign; setAssign(null); setDel(p) }}
             className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600 transition active:scale-[0.99]">
-            🗑️ Hapus dari waiting list
+            Hapus dari waiting list
           </button>
         </Sheet>
       )}
