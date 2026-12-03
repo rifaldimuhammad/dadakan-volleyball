@@ -13,11 +13,12 @@ export default function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm p-0 sm:items-center sm:p-4 animate-scale-in"
+      data-lenis-prevent
+      className="fixed inset-0 z-50 !m-0 flex items-end justify-center bg-ink/40 backdrop-blur-sm p-0 sm:items-center sm:p-4 animate-scale-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-5 pb-7 shadow-lift animate-sheet-up sm:rounded-3xl sm:animate-scale-in"
+        className="max-h-[100dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 pb-7 shadow-lift animate-sheet-up sm:rounded-3xl sm:animate-scale-in"
         onClick={e => e.stopPropagation()}
       >
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" />

@@ -4,22 +4,26 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        jakarta: ['Plus Jakarta Sans Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         ink: {
-          DEFAULT: '#0f1222',
-          soft: '#2a2d42',
-          muted: '#6b7090',
+          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+          soft: 'rgb(var(--ink-soft) / <alpha-value>)',
+          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
         },
-        canvas: '#f4f5fb',
+        canvas: 'rgb(var(--canvas) / <alpha-value>)',
         court: {
-          50: '#eef4ff',
-          100: '#dbe6ff',
-          500: '#3b63ff',
-          600: '#2b4ff0',
-          700: '#1f3bd4',
+          50: 'rgb(var(--court-50) / <alpha-value>)',
+          100: 'rgb(var(--court-100) / <alpha-value>)',
+          500: 'rgb(var(--court-500) / <alpha-value>)',
+          600: 'rgb(var(--court-600) / <alpha-value>)',
+          700: 'rgb(var(--court-700) / <alpha-value>)',
         },
+        leaf: 'rgb(var(--leaf) / <alpha-value>)',
+        grass: 'rgb(var(--grass) / <alpha-value>)',
+        forest: 'rgb(var(--forest) / <alpha-value>)',
         sun: {
           400: '#ffb43b',
           500: '#ff9d1c',
@@ -47,6 +51,7 @@ export default {
           '0%': { opacity: '0', transform: 'scale(.96)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
+        marquee: { '100%': { transform: 'translateX(-50%)' } },
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
@@ -57,6 +62,7 @@ export default {
         },
       },
       animation: {
+        marquee: 'marquee 28s linear infinite',
         'fade-up': 'fade-up .45s cubic-bezier(.22,1,.36,1) both',
         'sheet-up': 'sheet-up .35s cubic-bezier(.22,1,.36,1) both',
         'scale-in': 'scale-in .25s cubic-bezier(.22,1,.36,1) both',

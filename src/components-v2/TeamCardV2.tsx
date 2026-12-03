@@ -51,6 +51,9 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
           {p && p.is_newbie && (
             <span title="Pemain pemula" className="inline-flex shrink-0 items-center gap-1 rounded-md bg-lime-100 px-1.5 py-0.5 text-[10px] font-bold text-lime-700">🌱 Newbie</span>
           )}
+          {admin && p?.payment_method && (
+            <span className="inline-flex shrink-0 items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">{p.payment_method === 'cash' ? 'Cash' : 'QRIS'}</span>
+          )}
           {meta && (
             <span title={`Status DP: ${meta.label}`} className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ring-1 ${meta.chip}`}>
               {meta.emoji} {meta.short}

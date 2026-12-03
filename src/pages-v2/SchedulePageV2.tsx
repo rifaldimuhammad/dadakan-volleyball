@@ -1,12 +1,33 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { type DpStatus, type Player, type PlayerEvent, type Position, type Schedule, type Team } from '../lib/types'
+import { type DpStatus, type PaymentMethod, type Player, type PlayerEvent, type Position, type Schedule, type Team } from '../lib/types'
 import { fmtDate, fmtTime, fmtDateTime, registerPlayer, waLink, isUuid, parseScheduleSlug, assignFromWaiting, swapPlayers, swapWaitingWithTeam, capacityOf, dpEnabled, effectiveDpStatus, fmtRupiah, dpCountdown } from '../lib/utils'
 import { POSITIONS, DP_STATUS } from '../lib/types'
 import { TEAM_THEME } from '../components-v2/theme'
 import TeamCardV2 from '../components-v2/TeamCardV2'
+import PublicHeader from '../components-v2/PublicHeader'
+import { Icon } from '../components-v2/brand'
+import PublicTeams from '../components-v2/PublicTeams'
+import { JERSEY } from '../components-v2/jersey'
+import { JOINED_KEY, setFlag } from '../lib/schedules'
 import Sheet from '../components-v2/Sheet'
+
+/** Pilihan cara bayar (khusus admin). */
+function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; disabled?: boolean; onPick: (m: PaymentMethod) => void }) {
+  return (
+    <div className="mt-3">
+      <p className="v2-label">Cara bayar</p>
+      <div className="grid grid-cols-2 gap-2">
+        {([['qris', 'QRIS'], ['cash', 'Cash']] as const).map(([k, label]) => (
+          <button key={k} type="button" disabled={disabled} aria-pressed={value === k} onClick={() => onPick(k)}
+            className={`rounded-2xl border px-3 py-2.5 text-sm font-bold transition disabled:opacity-40
+              ${value === k ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 bg-white text-ink-muted hover:bg-slate-50'}`}>{label}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 const ORDER: Team[] = ['red', 'blue', 'yellow', 'green']
 
@@ -23,6 +44,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
   const [eTeam, setETeam] = useState<Team>('red')
   const [ePos, setEPos] = useState<Position>('spiker')
   const [eDp, setEDp] = useState<DpStatus>('unpaid')
+  const [ePay, setEPay] = useState<PaymentMethod | null>(null)
   const [eNewbie, setENewbie] = useState(false)
   const [eBusy, setEBusy] = useState(false)
   const [eErr, setEErr] = useState('')
@@ -81,7 +103,14 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
   }, [id, load])
 
   const th = (t: Team) => TEAM_THEME[t]
-  const back = admin ? '/admin' : '/'
+  // Datang dari ajakan simulasi: langsung ke bagiannya.
+  useEffect(() => {
+    if (state !== 'ok' || admin || window.location.hash !== '#simulasi') return
+    const t = setTimeout(() => document.getElementById('simulasi')?.scrollIntoView(), 300)
+    return () => clearTimeout(t)
+  }, [state, admin])
+  const theme = admin ? '' : 'theme-dvt'
+  const back = admin ? '/admin' : '/jadwal'
   const cap = capacityOf(schedule)   // { core, maxTeam, reserve, maxWaiting }
 
   // ---- join ----
@@ -102,6 +131,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     setBusy(false)
     if (e) return setErr(e)
     setDone({ team, outcome }); load()
+    if (!admin) setFlag(JOINED_KEY)
   }
 
   async function remove() {
@@ -112,7 +142,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
 
   // ---- edit ----
   function openEdit(p: Player) {
-    setEdit(p); setETeam(p.team); setEPos(p.position); setEDp(p.dp_status); setENewbie(p.is_newbie); setSwapWith(''); setEErr('')
+    setEdit(p); setETeam(p.team); setEPos(p.position); setEDp(p.dp_status); setEPay(p.payment_method ?? null); setENewbie(p.is_newbie); setSwapWith(''); setEErr('')
   }
   async function saveEdit() {
     if (!edit) return
@@ -148,8 +178,10 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
       newRoster = destCore < cap.core ? 'core' : 'reserve'
     }
 
+    const isPaid = eDp === 'paid' || eDp === 'paid_full'
+    const method = isPaid ? ePay : null
     const { error } = await supabase.from('players')
-      .update({ team: eTeam, position: ePos, dp_status: eDp, is_newbie: eNewbie, roster: newRoster })
+      .update({ team: eTeam, position: ePos, dp_status: eDp, is_newbie: eNewbie, roster: newRoster, ...(method !== (edit.payment_method ?? null) && { payment_method: method }) })
       .eq('id', edit.id)
     setEBusy(false)
     if (error) { console.error(error); return setEErr('Gagal menyimpan perubahan. Coba lagi.') }
@@ -189,6 +221,15 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     if (e) return setAErr(e)
     setAssign(null); setSwapTarget(''); load()
   }
+  async function setWaitingPay(m: PaymentMethod) {
+    if (!assign) return
+    setADpBusy(true); setAErr('')
+    const { error } = await supabase.from('players').update({ payment_method: m }).eq('id', assign.id)
+    setADpBusy(false)
+    if (error) { console.error(error); return setAErr('Gagal menyimpan cara bayar. Coba lagi.') }
+    setAssign({ ...assign, payment_method: m })
+    load()
+  }
   // Konfirmasi DP / Lunas langsung dari popup Update-waiting.
   async function setWaitingDp(status: DpStatus) {
     if (!assign) return
@@ -197,7 +238,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     setADpBusy(false)
     if (error) { console.error(error); return setAErr('Gagal mengubah status DP. Coba lagi.') }
     // Sinkronkan snapshot popup supaya panel Tukar langsung muncul tanpa tutup popup.
-    setAssign({ ...assign, dp_status: status })
+    setAssign({ ...assign, dp_status: status, payment_method: status === 'paid' || status === 'paid_full' ? assign.payment_method : null })
     load()
   }
 
@@ -209,7 +250,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
 
   if (state === 'loading')
     return (
-      <div className="v2-root min-h-screen bg-canvas px-4 pt-6">
+      <div className={`v2-root min-h-screen bg-canvas px-4 pt-6 ${theme}`}>
         <div className="mx-auto max-w-5xl space-y-4">
           <div className="v2-skeleton h-24" />
           {[0, 1, 2].map(i => <div key={i} className="v2-skeleton h-56" />)}
@@ -219,9 +260,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
 
   if (state !== 'ok' || !schedule)
     return (
-      <div className="v2-root grid min-h-screen place-items-center bg-canvas px-6 text-center">
+      <div className={`v2-root grid min-h-screen place-items-center bg-canvas px-6 text-center ${theme}`}>
         <div className="v2-card max-w-sm space-y-3 p-8">
-          <span className="text-4xl">{state === 'missing' ? '🔍' : '⚠️'}</span>
+          <span className="flex justify-center"><Icon name="alert" /></span>
           <p className="font-bold text-ink">{state === 'missing' ? 'Jadwal tidak ditemukan' : 'Terjadi kesalahan'}</p>
           <Link to={back} className="v2-btn v2-btn-ghost">Kembali</Link>
         </div>
@@ -241,8 +282,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
   const dl = dpCountdown(schedule.dp_deadline)
 
   return (
-    <div className="v2-root min-h-screen bg-canvas pb-16">
+    <div className={`v2-root min-h-screen bg-canvas ${admin ? 'pb-16' : 'pb-32'} ${theme}`}>
       {/* header */}
+      {admin ? (
       <div className="bg-gradient-to-br from-court-600 to-indigo-700 px-4 pb-10 pt-6 text-white">
         <div className="mx-auto max-w-5xl">
           <Link to={back} className="inline-flex items-center gap-1 text-sm font-medium text-white/80 transition hover:text-white"><span>←</span> Kembali</Link>
@@ -261,15 +303,44 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           </div>
         </div>
       </div>
+      ) : (
+        <>
+          <PublicHeader />
+          <div className="mx-auto max-w-5xl px-4 pb-6 pt-6">
+            <Link to={back} className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink-soft hover:text-ink"><Icon name="left" small /> Semua jadwal</Link>
+            <h1 className="mt-3 text-[34px] font-bold leading-[1.05] tracking-[-0.04em] md:text-[48px]">{fmtDate(schedule.date)}</h1>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-ink-soft">
+              <span className="flex items-center gap-2"><Icon name="clock" small />{fmtTime(schedule.start_time, schedule.end_time)}</span>
+              {schedule.maps_url
+                ? <a href={schedule.maps_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 underline underline-offset-4"><Icon name="pin" small />{schedule.location}</a>
+                : <span className="flex items-center gap-2"><Icon name="pin" small />{schedule.location}</span>}
+              <span className="flex items-center gap-2"><Icon name="users" small />{activeTotal} pemain{waitingList.length > 0 ? `, ${waitingList.length} waiting` : ''}</span>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* teams */}
-      <main className="mx-auto -mt-5 max-w-5xl space-y-4 px-4">
+      <main className={`relative mx-auto max-w-5xl ${admin ? '-mt-5' : ''} space-y-4 px-4`}>
         {/* ringkasan DP */}
-        {showDp && (
+        {showDp && !admin && (
+          <details className="group rounded-[20px] border border-black/[.07] bg-white px-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 [&::-webkit-details-marker]:hidden">
+              <span><b className="block text-[16px]">{(schedule.dp_amount ?? 0) > 0 ? `DP ${fmtRupiah(schedule.dp_amount!)}` : 'Pakai DP'}</b><span className="text-[14px] text-ink-soft">{dpPaid + dpLunas} dari {activePlayers.length} sudah bayar{dl ? `, tenggat ${dl.text}` : ''}</span></span>
+              <span className="transition group-open:rotate-45"><Icon name="plus" /></span>
+            </summary>
+            <dl className="grid grid-cols-5 gap-2 pb-5 text-center">
+              {([['unpaid', dpUnpaid], ['paid', dpPaid], ['paid_full', dpLunas], ['expired', dpExpired], ['cancelled', dpCancelled]] as const).map(([k, n]) => (
+                <div key={k} className="flex flex-col-reverse rounded-[14px] bg-canvas px-1 py-3"><dt className="mt-1 text-[11px] text-ink-soft sm:text-[13px]">{DP_STATUS[k].short}</dt><dd className="text-[22px] font-bold tabular-nums">{n}</dd></div>
+              ))}
+            </dl>
+          </details>
+        )}
+        {showDp && admin && (
           <section className="v2-card animate-fade-up overflow-hidden">
             <div className="flex items-center justify-between gap-2 px-4 pt-4">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500 text-white text-sm font-black shadow-soft">💵</span>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-black ${admin ? 'bg-emerald-500 text-white shadow-soft' : 'bg-forest text-leaf'}`}>{admin ? '💵' : <Icon name="card" />}</span>
                 <div>
                   <h2 className="text-[15px] font-extrabold tracking-tight text-ink">Status DP</h2>
                   <p className="text-[12px] text-ink-muted">
@@ -284,9 +355,11 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             </div>
             <div className="grid grid-cols-5 gap-1.5 px-4 py-4 text-center">
               {([['unpaid', dpUnpaid], ['paid', dpPaid], ['paid_full', dpLunas], ['expired', dpExpired], ['cancelled', dpCancelled]] as const).map(([k, n]) => (
-                <div key={k} className={`rounded-xl px-1.5 py-2 ring-1 ${DP_STATUS[k].chip}`}>
+                <div key={k} className={`rounded-xl px-1 py-2 ${admin ? `ring-1 ${DP_STATUS[k].chip}` : 'bg-canvas text-ink'}`}>
                   <p className="text-lg font-black leading-none">{n}</p>
-                  <p className="mt-1 text-[9px] font-bold uppercase tracking-wide">{DP_STATUS[k].short}</p>
+                  {admin
+                    ? <p className="mt-1 text-[9px] font-bold uppercase tracking-wide">{DP_STATUS[k].short}</p>
+                    : <p className="mt-1.5 flex items-center justify-center gap-1 text-[10px] font-medium text-ink-muted sm:text-[12px]"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DP_STATUS[k].dot}`} />{DP_STATUS[k].short}</p>}
                 </div>
               ))}
             </div>
@@ -298,19 +371,21 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           </section>
         )}
 
-        <div className="grid gap-4 md:grid-cols-2">
-        {ORDER.map((key, i) => (
-          <div key={key} style={{ animationDelay: `${i * 50}ms` }} className="animate-fade-up">
-            <TeamCardV2 team={key} admin={admin} players={players.filter(p => p.team === key && p.roster !== 'waiting')} core={cap.core} maxTeam={cap.maxTeam} schedule={schedule} waitingFull={waitingFullFor(key)} onJoin={open} onEdit={openEdit} />
+        {admin ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {ORDER.map((key, i) => (
+              <div key={key} style={{ animationDelay: `${i * 50}ms` }} className="animate-fade-up">
+                <TeamCardV2 team={key} admin players={players.filter(p => p.team === key && p.roster !== 'waiting')} core={cap.core} maxTeam={cap.maxTeam} schedule={schedule} waitingFull={waitingFullFor(key)} onJoin={open} onEdit={openEdit} />
+              </div>
+            ))}
           </div>
-        ))}
-        </div>
+        ) : <PublicTeams schedule={schedule} players={players} onJoin={open} />}
 
         {/* waiting list — per tim (maks {cap.maxWaiting}/tim) */}
-        {(waitingList.length > 0 || admin) && (
+        {admin && (
           <section className="v2-card overflow-hidden animate-fade-up">
             <div className="flex items-center gap-3 px-4 pt-4">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-slate-500 text-white text-sm font-black shadow-soft">⏳</span>
+              <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-black ${admin ? 'bg-slate-500 text-white shadow-soft' : 'bg-forest text-leaf'}`}>{admin ? '⏳' : <Icon name="clock" />}</span>
               <div className="flex-1">
                 <h2 className="text-[15px] font-extrabold tracking-tight text-ink">Waiting List</h2>
                 <p className="text-[12px] text-ink-muted">Maks {cap.maxWaiting}/tim · cadangan darurat kalau ada yang batal</p>
@@ -331,13 +406,13 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                     </p>
                     <ol className="grid grid-cols-1 gap-1.5">
                       {q.map((p, i) => (
-                        <li key={p.id} className="flex min-h-[2.75rem] items-center gap-3 rounded-xl bg-slate-50 px-3 py-2">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-slate-300 text-[11px] font-bold text-white">{i + 1}</span>
+                        <li key={p.id} className={`flex min-h-[2.75rem] items-center gap-3 rounded-xl px-3 py-2 ${admin ? 'bg-slate-50' : 'bg-canvas'}`}>
+                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${admin ? 'bg-slate-300 text-white' : 'bg-white text-ink-soft'}`}>{i + 1}</span>
                           <span className="flex-1 min-w-0 text-[14px] font-semibold text-ink">
                             <span className="flex flex-wrap items-center gap-1.5">
                               <span className="truncate">{p.name}</span>
-                              {p.position === 'setter' && <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-court-100 px-1.5 py-0.5 text-[10px] font-bold text-court-700">🙌 Toser</span>}
-                              {p.is_newbie && <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-lime-100 px-1.5 py-0.5 text-[10px] font-bold text-lime-700">🌱 Newbie</span>}
+                              {p.position === 'setter' && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${admin ? 'bg-court-100 text-court-700' : 'bg-white text-ink-soft'}`}>{admin && '🙌 '}Toser</span>}
+                              {p.is_newbie && <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${admin ? 'bg-lime-100 text-lime-700' : 'bg-white text-ink-soft'}`}>{admin && '🌱 '}Newbie</span>}
                             </span>
                             {admin && <span className="block text-[11px] font-normal text-ink-muted">⏳ masuk waiting {fmtDateTime(p.created_at)}</span>}
                           </span>
@@ -358,34 +433,42 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
       {/* join / success sheet */}
       {join && (
         <Sheet
-          title={admin ? 'Tambah Pemain' : done ? 'Berhasil! 🎉' : joinToWaiting ? `${th(team).label} penuh — Waiting List` : `Gabung ${th(team).label}`}
+          title={admin ? 'Tambah Pemain' : done ? 'Berhasil!' : joinToWaiting ? `${th(team).label} penuh — Waiting List` : `Gabung ${th(team).label}`}
           subtitle={done ? undefined : admin ? 'Masukkan nama dan pilih tim' : joinToWaiting ? `Tim sudah ${cap.maxTeam} pemain. Kamu masuk antrean cadangan.` : 'Masukkan namamu untuk mengamankan slot'}
           onClose={() => setJoin(null)}
         >
           {done ? (
             <div className="space-y-4 text-center">
-              <div className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-emerald-50 text-3xl">{done.outcome === 'waiting' ? '⏳' : '✅'}</div>
+              {admin ? (
+                <div className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-emerald-50 text-3xl"><Icon name={done.outcome === 'waiting' ? 'clock' : 'check'} /></div>
+              ) : (
+                <div className="ht-jersey mx-auto flex h-44 w-40 flex-col items-center justify-center rounded-b-[26px] rounded-t-[12px] px-3" style={{ background: JERSEY[done.team].hex, color: JERSEY[done.team].on }}>
+                  <span className="text-[60px] font-extrabold leading-none">{name.trim().slice(0, 1).toUpperCase()}</span>
+                  <b className="mt-2 max-w-full truncate text-[18px]">{name.trim()}</b>
+                  <span className="text-[14px]">{done.outcome === 'waiting' ? 'Waiting list' : `Tim ${JERSEY[done.team].short}`}</span>
+                </div>
+              )}
               <p className="text-ink">
                 {done.outcome === 'waiting'
-                  ? <>Kamu masuk <b>Waiting List</b> (preferensi <b className={th(done.team).text}>{th(done.team).label}</b>). Kamu akan ikut main di jadwal ini <b>kalau ada pemain inti yang batal</b> — panitia menghubungimu lewat WhatsApp bila slotnya terbuka.</>
+                  ? <>Kamu masuk <b>Waiting List</b> (preferensi <b>{th(done.team).label}</b>). Kamu akan ikut main di jadwal ini <b>kalau ada pemain inti yang batal</b> — panitia menghubungimu lewat WhatsApp bila slotnya terbuka.</>
                   : done.outcome === 'reserve'
-                    ? <>Nama kamu masuk <b>Cadangan</b> <b className={th(done.team).text}>{th(done.team).label}</b> — main di set 2 / sesuai kondisi.</>
-                    : <>Nama kamu sudah masuk inti <b className={th(done.team).text}>{th(done.team).label}</b>.</>}
+                    ? <>Nama kamu masuk <b>Cadangan</b> <b>{th(done.team).label}</b>, ikut bergantian main tiap 6 menit.</>
+                    : <>Nama kamu sudah masuk inti <b>{th(done.team).label}</b>.</>}
               </p>
               <button className="v2-btn" onClick={() => setJoin(null)}>Selesai</button>
             </div>
           ) : (
             <>
               {showDp && !admin && (
-                <div className="space-y-1 rounded-xl bg-emerald-50 px-3 py-2.5 text-[12px] font-medium text-emerald-700">
-                  <p>💵 Jadwal ini pakai <b>DP {(schedule.dp_amount ?? 0) > 0 ? fmtRupiah(schedule.dp_amount!) : ''}</b>. Setelah daftar, statusmu <b>Belum DP</b> sampai panitia mengonfirmasi transfermu.</p>
-                  {dl && <p className="font-normal text-emerald-600">Batas waktu DP: <b>{dl.text}</b>. Lewat tenggat, slot bisa ditawarkan ke pemain lain.</p>}
+                <div className="space-y-1 rounded-xl bg-canvas px-3 py-2.5 text-[13px] text-ink-soft">
+                  <p>Jadwal ini pakai <b>DP {(schedule.dp_amount ?? 0) > 0 ? fmtRupiah(schedule.dp_amount!) : ''}</b>. Setelah daftar, statusmu <b>Belum DP</b> sampai panitia mengonfirmasi transfermu.</p>
+                  {dl && <p>Batas waktu DP: <b>{dl.text}</b>. Lewat tenggat, slot bisa ditawarkan ke pemain lain.</p>}
                 </div>
               )}
               {joinToWaiting && !admin && (
-                <div className="space-y-1.5 rounded-xl bg-amber-50 px-3 py-2.5 text-[12px] font-medium text-amber-700">
-                  <p>⏳ {th(team).label} sudah penuh ({cap.maxTeam}). Kamu akan masuk <b>waiting list</b> ({teamWaiting(team).length}/{cap.maxWaiting}).</p>
-                  <p className="font-normal text-amber-600">Catatan: pendaftar waiting list <b>baru ikut main di jadwal ini kalau ada pemain inti yang batal</b> — panitia akan menghubungimu lewat WhatsApp bila slotnya terbuka.</p>
+                <div className="space-y-1.5 rounded-xl bg-canvas px-3 py-2.5 text-[13px] text-ink-soft">
+                  <p>{th(team).label} sudah penuh ({cap.maxTeam}). Kamu akan masuk <b>waiting list</b> ({teamWaiting(team).length}/{cap.maxWaiting}).</p>
+                  <p>Catatan: pendaftar waiting list <b>baru ikut main di jadwal ini kalau ada pemain inti yang batal</b> — panitia akan menghubungimu lewat WhatsApp bila slotnya terbuka.</p>
                 </div>
               )}
               <div>
@@ -408,19 +491,19 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                         className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition
                           ${activeSel ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}
                           ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}>
-                        <span>{pos.emoji}</span> {pos.label}
+                        {admin ? <span>{pos.emoji}</span> : <Icon name={pos.key === 'setter' ? 'users' : 'bolt'} small />} {pos.label}
                       </button>
                     )
                   })}
                 </div>
-                {mustBeSetter && <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-700">🙌 Slot inti terakhir tim ini wajib Toser/Setter — tim belum punya toser.</p>}
+                {mustBeSetter && <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-700">{admin && '🙌 '}Slot inti terakhir tim ini wajib Toser/Setter — tim belum punya toser.</p>}
               </div>
               <div>
                 <label className="v2-label">Level Main</label>
                 <button type="button" onClick={() => setNewbie(v => !v)}
                   className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition
                     ${newbie ? 'border-transparent bg-court-50 text-court-700 ring-2 ring-court-500/30' : 'border-slate-200 text-ink-muted hover:bg-slate-50'}`}>
-                  <span className="inline-flex items-center gap-2">{newbie ? '🌱' : '🏐'} Saya masih newbie / baru belajar</span>
+                  <span className="inline-flex items-center gap-2">{admin ? (newbie ? '🌱' : '🏐') : <Icon name="sprout" small />} Saya masih newbie / baru belajar</span>
                   <span className={`grid h-5 w-5 place-items-center rounded-md border text-[11px] ${newbie ? 'border-court-500 bg-court-500 text-white' : 'border-slate-300 text-transparent'}`}>✓</span>
                 </button>
                 <p className="mt-1 text-[12px] text-ink-muted">Opsional — bantu panitia menyebar pemain pemula merata ke tiap tim.</p>
@@ -441,9 +524,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                   {joinToWaiting && <p className="mt-1.5 text-[12px] text-amber-700">Tim ini penuh — pemain akan masuk waiting list.</p>}
                 </div>
               ) : (
-                <div className={`flex items-center gap-2 rounded-2xl ${th(team).soft} px-4 py-3 text-sm font-semibold ${th(team).text}`}>
-                  <span className={`h-3 w-3 rounded-full ${th(team).dot}`} /> {th(team).label}
-                </div>
+                <div className="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-3 text-[15px] font-bold"><span className="h-3 w-3 rounded-full" style={{ background: JERSEY[team].hex }} />Tim {JERSEY[team].short}</div>
               )}
               {err && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600">{err}</p>}
               <div className="grid grid-cols-2 gap-3">
@@ -510,6 +591,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 ✅ Tandai Lunas (bayar penuh)
               </button>
             )}
+            {(eDp === 'paid' || eDp === 'paid_full') && <PayMethod value={ePay} onPick={setEPay} />}
             <p className="mt-1.5 text-[12px] text-ink-muted">
               Belum DP = belum bayar · Sudah DP = DP dikonfirmasi, slot aman · Lunas = HTM dibayar penuh · Expired = lewat tenggat · Batal = tidak jadi ikut (data tetap disimpan).
             </p>
@@ -634,6 +716,9 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 ✅ Tandai Lunas
               </button>
             </div>
+            {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
+              <PayMethod value={assign.payment_method ?? null} disabled={aDpBusy} onPick={setWaitingPay} />
+            )}
             {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
               <button type="button" disabled={aDpBusy} onClick={() => setWaitingDp('unpaid')}
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-ink-muted transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-40">
