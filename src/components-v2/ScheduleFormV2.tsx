@@ -98,7 +98,7 @@ export default function ScheduleFormV2({
       </div>
 
       {/* down payment (DP) */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3">
+      <div className="rounded-2xl border border-black/10 bg-canvas p-3">
         <p className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink">Down Payment (DP)</p>
         <div className="grid grid-cols-2 gap-2">
           <div>

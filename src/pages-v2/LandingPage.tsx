@@ -163,10 +163,10 @@ export default function LandingPage() {
           <Head eyebrow="Kenapa Dadakan" title="Main jadi lebih gampang" />
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => (
-              <div key={f.title} data-reveal="pop" style={{ '--d': `${(i % 3) * 110}ms` } as CSSProperties} className="rounded-[24px] bg-canvas p-7">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-grass text-white"><Icon name={f.icon} /></span>
-                <h3 className="mt-6 text-[20px] font-bold tracking-[-0.03em]">{f.title}</h3>
-                <p className="mt-2 leading-relaxed text-ink-soft">{f.body}</p>
+              <div key={f.title} data-reveal="pop" style={{ '--d': `${(i % 3) * 110}ms` } as CSSProperties} className={`rounded-[28px] p-7 md:p-8 ${i === 0 ? 'bg-forest text-white sm:col-span-2 lg:row-span-1' : 'bg-canvas'}`}>
+                <span className={`grid h-12 w-12 place-items-center rounded-full ${i === 0 ? 'bg-white text-forest' : 'bg-grass text-white'}`}><Icon name={f.icon} /></span>
+                <h3 className={`mt-6 font-extrabold tracking-[-0.03em] ${i === 0 ? 'text-[28px] md:text-[34px]' : 'text-[20px]'}`}>{f.title}</h3>
+                <p className={`mt-2 leading-relaxed ${i === 0 ? 'max-w-md text-white/80' : 'text-ink-soft'}`}>{f.body}</p>
               </div>
             ))}
           </div>
