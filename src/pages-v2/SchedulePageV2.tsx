@@ -89,10 +89,14 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
       sched = rows[parsed.game - 1] ?? null
     }
     if (!sched) return setState('missing')
-    const p = await supabase.from('players').select('*').eq('schedule_id', sched.id).order('created_at')
+    const p = await supabase.from('players').select('id, schedule_id, team, name, paid, position, is_newbie, roster, dp_status, dp_confirmed_at, payment_method, created_at').eq('schedule_id', sched.id).order('created_at')
     if (p.error) { console.error(p.error); return setState('error') }
-    setSchedule(sched); setPlayers(p.data as Player[]); setState('ok')
-  }, [id])
+    // Nomor telepon hanya untuk admin (lihat migrasi 017).
+    const ph = admin ? await supabase.rpc('admin_player_phones', { p_schedule_id: sched.id }) : null
+    if (ph?.error) console.error(ph.error)
+    const phones = new Map(((ph?.data ?? []) as { id: string; phone: string | null }[]).map(x => [x.id, x.phone]))
+    setSchedule(sched); setPlayers(p.data.map(x => ({ ...x, phone: phones.get(x.id) ?? null })) as Player[]); setState('ok')
+  }, [id, admin])
 
   useEffect(() => {
     load()
