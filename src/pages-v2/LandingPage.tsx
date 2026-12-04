@@ -274,27 +274,48 @@ function Notice({ children }: { children: ReactNode }) {
   return <p className="mx-5 rounded-[20px] bg-white p-10 text-center text-ink-soft">{children}</p>
 }
 
+/** Putar video tanpa suara. Kalau ditolak (misalnya iPhone Mode Daya Rendah), panggil onBlocked. */
+function playMuted(v: HTMLVideoElement, onBlocked: () => void) {
+  v.muted = true
+  v.play().catch((e: DOMException) => { if (e.name !== 'AbortError') onBlocked() })
+}
+
 function HeroVideo() {
   // HP memakai potongan tegak dari sumber 1080p supaya tetap tajam dan ringan.
   const [src] = useState(() => window.matchMedia('(max-width: 767px)').matches ? '/media/hero-mobile.mp4' : '/media/hero-1080.mp4')
-  const [still] = useState(reducedMotion)
-  return <video src={src} poster="/media/hero-poster.jpg" autoPlay={!still} muted loop playsInline aria-hidden="true" className="lp-hero-media absolute inset-0 h-full w-full object-cover" />
+  const [blocked, setBlocked] = useState(false)
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    if (ref.current && !reducedMotion()) playMuted(ref.current, () => setBlocked(true))
+  }, [])
+  return (
+    <>
+      <video ref={ref} src={src} poster="/media/hero-poster.jpg" muted loop playsInline aria-hidden="true" className="lp-video lp-hero-media absolute inset-0 h-full w-full object-cover" />
+      {blocked && <img src="/media/hero-mobile.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    </>
+  )
 }
 
 /** Video yang baru dimuat dan diputar saat terlihat di layar. */
 function ClipVideo({ src, poster, label, delay }: { src: string; poster: string; label: string; delay: number }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const [blocked, setBlocked] = useState(false)
   useEffect(() => {
     const v = ref.current
     if (!v || reducedMotion()) return
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) v.play().catch(() => {})
+      if (e.isIntersecting) playMuted(v, () => setBlocked(true))
       else v.pause()
     }, { threshold: 0.25 })
     io.observe(v)
     return () => io.disconnect()
   }, [])
-  return <video ref={ref} data-reveal="wipe" style={{ '--d': `${delay}ms` } as CSSProperties} src={src} poster={poster} preload="none" muted loop playsInline aria-label={label} className="h-[280px] w-full rounded-[24px] bg-forest object-cover md:h-[520px]" />
+  return (
+    <div data-reveal="wipe" style={{ '--d': `${delay}ms` } as CSSProperties} className="relative h-[280px] w-full overflow-hidden rounded-[24px] bg-forest md:h-[520px]">
+      <video ref={ref} src={src} poster={poster} preload="none" muted loop playsInline aria-label={label} className="lp-video h-full w-full object-cover" />
+      {blocked && <img src={src.replace('.mp4', '.webp')} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+    </div>
+  )
 }
 
 /** Angka yang menghitung naik sekali saat terlihat. */

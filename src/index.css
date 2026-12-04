@@ -72,6 +72,8 @@ body{@apply text-slate-800 antialiased overflow-x-hidden}
   .lp-hero-media { animation: lp-zoom 2.2s cubic-bezier(.16,1,.3,1) backwards; }
   .lp-nav { animation: lp-drop .9s cubic-bezier(.16,1,.3,1) .35s backwards; }
 }
+/* Tombol putar bawaan Safari saat video otomatis ditolak. */
+.lp-video::-webkit-media-controls, .lp-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .lp-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .05em .16em 0; margin: -.06em -.05em -.16em 0; }
 .lp-word > span { display: inline-block; }
 @keyframes lp-up { from { opacity: 0; transform: translateY(48px); } }
