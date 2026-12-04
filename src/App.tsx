@@ -1,4 +1,6 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom'
+import LandingPage from './pages-v2/LandingPage'
 import Home from './pages-v2/HomeV2'
 import SchedulePage from './pages-v2/SchedulePageV2'
 import AdminLogin from './pages-v2/AdminLoginV2'
@@ -13,12 +15,23 @@ function RedirectWithId({ to }: { to: (id: string) => string }) {
   return <Navigate to={to(id ?? '')} replace />
 }
 
+/** Halaman baru selalu mulai dari atas; tombol back tetap kembali ke posisi semula. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+  useLayoutEffect(() => { if (type !== 'POP') window.scrollTo(0, 0) }, [pathname, type])
+  return null
+}
+
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       {/* === Versi utama (final) === */}
-      <Route path="/" element={<Home />} />
-      <Route path="/jadwal" element={<Navigate to="/" replace />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/jadwal" element={<Home />} />
+      <Route path="/landing-page" element={<Navigate to="/" replace />} />
       <Route path="/jadwal/:id" element={<SchedulePage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
@@ -27,8 +40,8 @@ export default function App() {
       <Route path="/admin/jadwal/:id" element={<RequireAdmin><SchedulePage admin /></RequireAdmin>} />
 
       {/* === Redirect link lama (/v2/* dan /v1/*) -> path utama === */}
-      <Route path="/v2" element={<Navigate to="/" replace />} />
-      <Route path="/v1" element={<Navigate to="/" replace />} />
+      <Route path="/v2" element={<Navigate to="/jadwal" replace />} />
+      <Route path="/v1" element={<Navigate to="/jadwal" replace />} />
       <Route path="/v2/jadwal/:id" element={<RedirectWithId to={(id) => `/jadwal/${id}`} />} />
       <Route path="/v1/jadwal/:id" element={<RedirectWithId to={(id) => `/jadwal/${id}`} />} />
       <Route path="/v2/admin/login" element={<Navigate to="/admin/login" replace />} />
@@ -40,5 +53,6 @@ export default function App() {
 
       <Route path="*" element={<p className="p-8 text-center">Halaman tidak ditemukan.</p>} />
     </Routes>
+    </>
   )
 }

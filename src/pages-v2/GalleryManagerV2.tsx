@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import type { GalleryItem } from '../lib/types'
 import Sheet from '../components-v2/Sheet'
+import { Icon } from '../components-v2/brand'
 
 const BUCKET = 'gallery'
 const MAX_MB = 10
@@ -50,14 +51,14 @@ export default function GalleryManagerV2() {
   }
 
   return (
-    <div className="v2-root min-h-screen bg-canvas pb-28">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+    <div className="v2-root theme-dvt min-h-screen bg-canvas pb-28">
+      <header className="sticky top-0 z-30 bg-forest text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Link to="/admin" className="grid h-8 w-8 place-items-center rounded-xl text-ink-muted transition hover:bg-slate-100">←</Link>
-            <h1 className="text-[15px] font-extrabold tracking-tight text-ink">Kelola Galeri</h1>
+            <Link to="/admin" className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/15" aria-label="Kembali"><Icon name="left" small /></Link>
+            <h1 className="text-[16px] font-extrabold tracking-[-0.02em]">Kelola Galeri</h1>
           </div>
-          <button onClick={logout} className="rounded-xl px-3 py-1.5 text-[13px] font-semibold text-ink-muted transition hover:bg-slate-100">Keluar</button>
+          <button onClick={logout} className="rounded-full px-3 py-2 text-[14px] font-semibold text-white/70 transition hover:bg-white/15 hover:text-white">Keluar</button>
         </div>
       </header>
 
@@ -68,7 +69,7 @@ export default function GalleryManagerV2() {
 
         {items?.length === 0 && (
           <div className="v2-card flex flex-col items-center gap-2 p-10 text-center">
-            <span className="text-4xl">🖼️</span>
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-forest text-white"><Icon name="camera" /></span>
             <p className="font-bold text-ink">Galeri masih kosong</p>
             <p className="text-sm text-ink-muted">Tambahkan foto/video kegiatan lewat tombol di bawah.</p>
           </div>
@@ -78,21 +79,21 @@ export default function GalleryManagerV2() {
           <div className="grid grid-cols-2 gap-3">
             {items.map((it, i) => (
               <div key={it.id} className="v2-card overflow-hidden p-0">
-                <div className="relative aspect-square bg-slate-100">
+                <div className="relative aspect-square bg-court-100">
                   {it.type === 'video'
                     ? <video src={it.url} className="h-full w-full object-cover" muted />
                     : <img src={it.url} alt={it.caption ?? ''} className="h-full w-full object-cover" loading="lazy" />}
-                  <span className="absolute left-1.5 top-1.5 rounded-md bg-ink/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                    {it.type === 'video' ? '🎬 Video' : '📷 Foto'}
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-forest/80 px-2 py-0.5 text-[11px] font-bold text-white">
+                    {it.type === 'video' ? 'Video' : 'Foto'}
                   </span>
                 </div>
                 {it.caption && <p className="truncate px-2.5 pt-2 text-[12px] font-medium text-ink">{it.caption}</p>}
                 <div className="flex items-center justify-between gap-1 p-2">
                   <div className="flex gap-1">
-                    <button disabled={i === 0} onClick={() => move(it, -1)} className="rounded-lg px-2 py-1 text-[13px] font-bold text-ink-muted transition enabled:hover:bg-slate-100 disabled:opacity-30">↑</button>
-                    <button disabled={i === items.length - 1} onClick={() => move(it, 1)} className="rounded-lg px-2 py-1 text-[13px] font-bold text-ink-muted transition enabled:hover:bg-slate-100 disabled:opacity-30">↓</button>
+                    <button disabled={i === 0} onClick={() => move(it, -1)} className="rounded-lg px-2 py-1 text-[13px] font-bold text-ink-muted transition enabled:hover:bg-court-100 disabled:opacity-30">↑</button>
+                    <button disabled={i === items.length - 1} onClick={() => move(it, 1)} className="rounded-lg px-2 py-1 text-[13px] font-bold text-ink-muted transition enabled:hover:bg-court-100 disabled:opacity-30">↓</button>
                   </div>
-                  <button onClick={() => setDel(it)} className="rounded-lg px-2 py-1 text-[12px] font-bold text-rose-500 transition hover:bg-rose-50">Hapus</button>
+                  <button onClick={() => setDel(it)} className="rounded-lg px-2 py-1 text-[12px] font-bold text-red-600 transition hover:bg-red-50">Hapus</button>
                 </div>
               </div>
             ))}
@@ -100,7 +101,7 @@ export default function GalleryManagerV2() {
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/90 px-4 py-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-white/90 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-5xl">
           <button className="v2-btn" onClick={() => setAdd(true)}>+ Tambah ke Galeri</button>
         </div>
@@ -187,8 +188,8 @@ function AddSheet({ nextOrder, onDone, onCancel }: { nextOrder: number; onDone: 
         {(['upload', 'url'] as const).map(m => (
           <button key={m} type="button" onClick={() => { setMode(m); setErr('') }}
             className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition
-              ${mode === m ? 'border-court-500 bg-court-50 text-court-700 ring-2 ring-court-500/20' : 'border-slate-200 bg-white text-ink-muted hover:bg-slate-50'}`}>
-            {m === 'upload' ? '📤 Upload File' : '🔗 Dari URL'}
+              ${mode === m ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
+            {m === 'upload' ? 'Upload File' : 'Dari URL'}
           </button>
         ))}
       </div>
@@ -197,14 +198,14 @@ function AddSheet({ nextOrder, onDone, onCancel }: { nextOrder: number; onDone: 
         <div>
           <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={e => pick(e.target.files?.[0] ?? null)} />
           <button type="button" onClick={() => fileRef.current?.click()}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center transition hover:bg-slate-100">
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-canvas px-4 py-8 text-center transition hover:bg-court-100">
             {preview ? (
               file?.type.startsWith('video')
                 ? <video src={preview} className="h-32 rounded-xl object-cover" muted />
                 : <img src={preview} alt="" className="h-32 rounded-xl object-cover" />
             ) : (
               <>
-                <span className="text-3xl">📷</span>
+                <span className="text-3xl"></span>
                 <span className="text-sm font-semibold text-ink">Klik untuk pilih foto / video</span>
                 <span className="text-[12px] text-ink-muted">JPG, PNG, MP4 — maks {MAX_MB} MB</span>
               </>
@@ -222,7 +223,7 @@ function AddSheet({ nextOrder, onDone, onCancel }: { nextOrder: number; onDone: 
 
       <div>
         <label className="v2-label">Caption <span className="font-normal text-ink-muted">(opsional)</span></label>
-        <input className="v2-input" placeholder="mis. Serve pembuka 🔥" value={caption} onChange={e => setCaption(e.target.value)} />
+        <input className="v2-input" placeholder="mis. Serve pembuka " value={caption} onChange={e => setCaption(e.target.value)} />
       </div>
 
       {err && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600">{err}</p>}

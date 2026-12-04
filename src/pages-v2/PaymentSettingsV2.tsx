@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { DEFAULT_QRIS_IMAGE, fetchPaymentInfo } from '../lib/payment'
+import { Icon } from '../components-v2/brand'
 
 const BUCKET = 'gallery' // pakai bucket galeri (policy admin sudah ada), folder qris/
 const MAX_MB = 5
@@ -83,14 +84,14 @@ export default function PaymentSettingsV2() {
   const shownImage = preview || qrisImage || DEFAULT_QRIS_IMAGE
 
   return (
-    <div className="v2-root min-h-screen bg-canvas pb-28">
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+    <div className="v2-root theme-dvt min-h-screen bg-canvas pb-28">
+      <header className="sticky top-0 z-30 bg-forest text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Link to="/admin" className="grid h-8 w-8 place-items-center rounded-xl text-ink-muted transition hover:bg-slate-100">←</Link>
-            <h1 className="text-[15px] font-extrabold tracking-tight text-ink">Info Pembayaran</h1>
+            <Link to="/admin" className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/15" aria-label="Kembali"><Icon name="left" small /></Link>
+            <h1 className="text-[16px] font-extrabold tracking-[-0.02em]">Info Pembayaran</h1>
           </div>
-          <button onClick={logout} className="rounded-xl px-3 py-1.5 text-[13px] font-semibold text-ink-muted transition hover:bg-slate-100">Keluar</button>
+          <button onClick={logout} className="rounded-full px-3 py-2 text-[14px] font-semibold text-white/70 transition hover:bg-white/15 hover:text-white">Keluar</button>
         </div>
       </header>
 
@@ -102,11 +103,11 @@ export default function PaymentSettingsV2() {
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0] ?? null)} />
               <div className="flex items-center gap-4">
                 <button type="button" onClick={() => fileRef.current?.click()}
-                  className="shrink-0 rounded-2xl border border-slate-200 bg-white p-2 shadow-soft transition hover:bg-slate-50">
+                  className="shrink-0 rounded-2xl border border-black/10 bg-white p-2 shadow-soft transition hover:bg-canvas">
                   <img src={shownImage} alt="Pratinjau QRIS" className="h-32 w-32 rounded-lg object-contain" />
                 </button>
                 <div className="space-y-2 text-sm">
-                  <button type="button" onClick={() => fileRef.current?.click()} className="v2-btn v2-btn-ghost v2-btn-sm">📤 Ganti gambar</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} className="v2-btn v2-btn-ghost v2-btn-sm">Ganti gambar</button>
                   {(preview || qrisImage) && (
                     <button type="button" onClick={useDefaultImage} className="block text-[13px] font-semibold text-ink-muted hover:text-ink">
                       Pakai gambar bawaan
@@ -142,7 +143,7 @@ export default function PaymentSettingsV2() {
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/90 px-4 py-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-white/90 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-xl">
           <button className="v2-btn" onClick={save} disabled={busy || !loaded}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
         </div>

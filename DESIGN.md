@@ -105,3 +105,9 @@ Satu gerakan/pola spesifik yang diulang agar desain "milik" Dadakan Volleyball:
 - Ganti `canvas: '#f4f5fb'` di `tailwind.config.js` → `#FBFAF4`, dan `ink.DEFAULT` → `#14151A` kalau mau menerapkan arah hangat ini. Keluarga `court` & `sun` tetap.
 - Tambah `font-mono: ['Space Mono', 'ui-monospace', 'monospace']` di `fontFamily` untuk motif angka.
 - Terapkan bertahap (preview dulu, sesuai preferensi staging-first), jangan rombak serentak.
+
+---
+
+## Catatan terbaru: warna hitam-putih (menggantikan bagian Palette di atas)
+
+Warna brand dibuang. Dasarnya putih, abu netral, dan hitam `#0f111a`; energi warna datang dari foto dan empat warna tim (`src/components-v2/jersey.ts`). `--leaf` sekarang putih (dipakai untuk teks/tombol di atas bidang gelap). Admin memakai `theme-dvt` yang sama dengan halaman publik: header hitam, kartu tim berwarna tim, tombol pil hitam.

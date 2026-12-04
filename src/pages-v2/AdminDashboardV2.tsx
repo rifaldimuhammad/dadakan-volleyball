@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import type { Schedule } from '../lib/types'
 import { fmtDate, fmtTime, scheduleSlug, capacityOf } from '../lib/utils'
 import ScheduleFormV2 from '../components-v2/ScheduleFormV2'
+import { Ball, Icon } from '../components-v2/brand'
 import Sheet from '../components-v2/Sheet'
 
 export default function AdminDashboardV2() {
@@ -54,22 +55,22 @@ export default function AdminDashboardV2() {
   async function logout() { await supabase.auth.signOut(); nav('/admin/login') }
 
   return (
-    <div className="v2-root min-h-screen bg-canvas pb-24">
+    <div className="v2-root theme-dvt min-h-screen bg-canvas pb-24">
       {/* top bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-forest text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-court-600 text-white">🏐</span>
-            <h1 className="text-[15px] font-extrabold tracking-tight text-ink">Dashboard Admin</h1>
+            <Ball className="h-8 w-8 text-white" />
+            <h1 className="whitespace-nowrap text-[16px] max-[420px]:sr-only font-extrabold tracking-[-0.02em]">Admin DVT</h1>
           </div>
           <div className="flex items-center gap-1.5">
-            <Link to="/admin/galeri" className="rounded-xl px-3 py-1.5 text-[13px] font-semibold text-court-700 transition hover:bg-court-50">
-              🖼️ Galeri
+            <Link to="/admin/galeri" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-semibold text-white/90 transition hover:bg-white/15">
+              Galeri
             </Link>
-            <Link to="/admin/pembayaran" className="rounded-xl px-3 py-1.5 text-[13px] font-semibold text-court-700 transition hover:bg-court-50">
-              💳 Pembayaran
+            <Link to="/admin/pembayaran" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-semibold text-white/90 transition hover:bg-white/15">
+              Pembayaran
             </Link>
-            <button onClick={logout} className="rounded-xl px-3 py-1.5 text-[13px] font-semibold text-ink-muted transition hover:bg-slate-100">
+            <button onClick={logout} className="rounded-full px-3 py-2 text-[14px] font-semibold text-white/70 transition hover:bg-white/15 hover:text-white">
               Keluar
             </button>
           </div>
@@ -85,7 +86,7 @@ export default function AdminDashboardV2() {
 
         {list?.length === 0 && (
           <div className="v2-card flex flex-col items-center gap-2 p-10 text-center">
-            <span className="text-4xl">🗓️</span>
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-forest text-white"><Icon name="clock" /></span>
             <p className="font-bold text-ink">Belum ada jadwal</p>
             <p className="text-sm text-ink-muted">Tambahkan jadwal pertamamu lewat tombol di bawah.</p>
           </div>
@@ -102,9 +103,9 @@ export default function AdminDashboardV2() {
             <div key={s.id} style={{ animationDelay: `${i * 50}ms` }} className="v2-card animate-fade-up overflow-hidden p-0">
               <div className="flex items-start justify-between gap-3 p-4">
                 <div className="space-y-0.5">
-                  <p className="text-[15px] font-extrabold tracking-tight text-ink">{fmtDate(s.date)}</p>
-                  <p className="text-sm text-ink-soft">🕒 {fmtTime(s.start_time, s.end_time)}</p>
-                  <p className="text-sm text-ink-muted">📍 {s.location}</p>
+                  <p className="text-[19px] font-extrabold tracking-[-0.03em] text-ink">{fmtDate(s.date)}</p>
+                  <p className="flex items-center gap-2 text-[15px] text-ink-soft"><Icon name="clock" small />{fmtTime(s.start_time, s.end_time)}</p>
+                  <p className="flex items-center gap-2 text-[15px] text-ink-soft"><Icon name="pin" small />{s.location}</p>
                 </div>
                 <span className={`v2-chip ${active ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-ink-muted'}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
@@ -113,20 +114,20 @@ export default function AdminDashboardV2() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-2.5">
-                <span className="text-sm font-semibold text-ink">👥 {cnt.active}/{cap}</span>
-                <span className="text-xs text-ink-muted">pemain (inti + cadangan)</span>
+                <span className="flex items-center gap-1.5 text-[15px] font-bold text-ink"><Icon name="users" small />{cnt.active}/{cap}</span>
+                <span className="text-[13px] text-ink-muted">pemain (inti + cadangan)</span>
                 {cnt.waiting > 0 && (
-                  <span className="v2-chip bg-slate-100 text-ink-muted">⏳ {cnt.waiting} waiting</span>
+                  <span className="v2-chip bg-slate-100 text-ink-muted">{cnt.waiting} waiting</span>
                 )}
                 {dpOn && (
-                  <span className="v2-chip bg-emerald-50 text-emerald-700" title="Pemain yang sudah konfirmasi DP">💵 {cnt.paid}/{cnt.active} DP</span>
+                  <span className="v2-chip bg-emerald-50 text-emerald-700" title="Pemain yang sudah konfirmasi DP">{cnt.paid}/{cnt.active} DP</span>
                 )}
               </div>
 
               <div className="grid grid-cols-3 gap-2 border-t border-slate-100 p-3">
                 <Link to={`/admin/jadwal/${scheduleSlug(s, list!)}`} className="v2-btn v2-btn-sm">Lihat</Link>
                 <button className="v2-btn v2-btn-ghost v2-btn-sm" onClick={() => setForm(s)}>Edit</button>
-                <button className="v2-btn v2-btn-ghost v2-btn-sm !text-rose-500 hover:!bg-rose-50" onClick={() => setDel(s)}>Hapus</button>
+                <button className="v2-btn v2-btn-ghost v2-btn-sm !text-red-600 hover:!bg-red-50" onClick={() => setDel(s)}>Hapus</button>
               </div>
             </div>
           )
@@ -136,7 +137,7 @@ export default function AdminDashboardV2() {
       </main>
 
       {/* floating add button */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/90 px-4 py-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[.06] bg-white/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto max-w-5xl">
           <button className="v2-btn" onClick={() => setForm('new')}>+ Tambah Jadwal</button>
         </div>

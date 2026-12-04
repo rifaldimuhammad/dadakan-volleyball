@@ -17,6 +17,11 @@ export const fmtTime = (s: string, e: string) => `${s.slice(0, 5).replace(':', '
 export const fmtDateTime = (ts: string | null | undefined): string | null =>
   ts ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     .format(new Date(ts)).replace(/\./g, '.').replace(',', ',') : null
+/** Tanggal hari ini (YYYY-MM-DD) menurut jam perangkat, bukan UTC. */
+export function todayLocal(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 /** Normalisasi nomor Indonesia ke format wa.me (62xxx, tanpa + / 0 / spasi). */
 export function waLink(phone: string): string {
   let d = phone.replace(/[^\d]/g, '')
