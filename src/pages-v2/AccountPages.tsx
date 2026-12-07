@@ -7,6 +7,7 @@ import { CLUB_INFO } from '../components-v2/info'
 import { JERSEY } from '../components-v2/jersey'
 import PublicHeader from '../components-v2/PublicHeader'
 import Avatar from '../components-v2/Avatar'
+import JerseyIcon from '../components-v2/JerseyIcon'
 import { ProfileCard } from '../components-v2/PlayerProfile'
 import { Icon } from '../components-v2/brand'
 
@@ -154,6 +155,7 @@ export function ProfilPage() {
   const [nameMsg, setNameMsg] = useState('')
   const [photoErr, setPhotoErr] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [tab, setTab] = useState<'next' | 'past'>('next')
   useEffect(() => { if (profile) setName(profile.name) }, [profile])
 
   if (!ready) return <Shell><div className="v2-skeleton h-60" /></Shell>
@@ -198,37 +200,40 @@ export function ProfilPage() {
         {photoErr ? <div className="mt-3"><Err text={photoErr} /></div> : <p className="mt-3 text-[12px] text-ink-muted">Foto apa saja boleh, otomatis dikecilkan. Foto tampil di daftar pemain.</p>}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-ink">Jadwal kamu</h2>
-        {!sessions && <div className="v2-skeleton h-24" />}
-        {sessions && upcoming.length === 0 && (
-          <p className="rounded-[20px] bg-white p-5 text-center text-ink-soft">Belum ada jadwal. <Link to="/jadwal" className="font-bold text-ink underline">Ambil slot</Link></p>
-        )}
-        {upcoming.map(s => (
-          <div key={s.schedule_id} className="overflow-hidden rounded-[24px]" style={{ background: JERSEY[s.team].hex, color: JERSEY[s.team].on }}>
-            <Link to={`/jadwal/${s.schedule_id}`} className="block p-5">
-              <p className="text-[14px] font-semibold opacity-90">{rosterLabel(s.roster)}, {s.position === 'setter' ? 'Toser' : 'Pemukul'}</p>
-              <p className="mt-1 text-[24px] font-extrabold leading-tight tracking-[-0.03em]">Tim {JERSEY[s.team].short}</p>
-              <p className="mt-1 text-[15px] font-semibold">{fmtDate(s.date)}, {fmtTime(s.start_time, s.end_time)}</p>
-            </Link>
-            <a href={cancelLink(profile, s)} target="_blank" rel="noreferrer" className="block border-t border-current/20 bg-black/10 px-5 py-3 text-[14px] font-bold">Minta batal ke admin</a>
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-ink">Riwayat main <span className="text-[15px] font-semibold text-ink-muted">{past.length} sesi</span></h2>
-        {sessions && past.length === 0 && <p className="rounded-[20px] bg-white p-5 text-center text-ink-soft">Riwayat muncul setelah kamu main.</p>}
-        {past.length > 0 && (
-          <ul className="divide-y divide-black/[.06] rounded-[20px] bg-white px-4">
-            {past.map(s => (
-              <li key={s.schedule_id} className="flex items-center justify-between gap-3 py-3 text-[15px]">
-                <span>{fmtDate(s.date)}</span>
-                <span className="flex shrink-0 items-center gap-2 font-bold"><span className="h-3 w-3 rounded-full" style={{ background: JERSEY[s.team].hex }} />{JERSEY[s.team].short}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="v2-card overflow-hidden p-0">
+        <div role="tablist" aria-label="Jadwal dan riwayat" className="m-3 flex gap-1 rounded-full bg-canvas p-1">
+          <button role="tab" aria-selected={tab === 'next'} onClick={() => setTab('next')} className={`flex-1 rounded-full py-2.5 text-[14px] font-bold transition ${tab === 'next' ? 'bg-white text-ink shadow-sm' : 'text-ink-soft'}`}>Jadwal kamu{sessions ? ` (${upcoming.length})` : ''}</button>
+          <button role="tab" aria-selected={tab === 'past'} onClick={() => setTab('past')} className={`flex-1 rounded-full py-2.5 text-[14px] font-bold transition ${tab === 'past' ? 'bg-white text-ink shadow-sm' : 'text-ink-soft'}`}>Riwayat main{sessions ? ` (${past.length})` : ''}</button>
+        </div>
+        {!sessions && <div className="v2-skeleton mx-3 mb-3 h-20" />}
+        {sessions && tab === 'next' && (upcoming.length === 0
+          ? <p className="px-5 pb-6 pt-2 text-center text-ink-soft">Belum ada jadwal. <Link to="/jadwal" className="font-bold text-ink underline">Ambil slot</Link></p>
+          : <ul className="divide-y divide-black/[.06] px-4 pb-2">
+              {upcoming.map(s => (
+                <li key={s.schedule_id} className="py-3">
+                  <Link to={`/jadwal/${s.schedule_id}`} className="flex items-center gap-3">
+                    <JerseyIcon team={s.team} className="h-10 w-auto shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate text-[16px] text-ink">{fmtDate(s.date)}</b>
+                      <span className="block text-[13px] text-ink-soft">{fmtTime(s.start_time, s.end_time)}, Tim {JERSEY[s.team].short}, {rosterLabel(s.roster).toLowerCase()}</span>
+                    </span>
+                    <Icon name="right" small />
+                  </Link>
+                  <a href={cancelLink(profile, s)} target="_blank" rel="noreferrer" className="ml-[52px] mt-1 inline-block text-[13px] font-bold text-ink-soft underline underline-offset-2 hover:text-ink">Minta batal ke admin</a>
+                </li>
+              ))}
+            </ul>)}
+        {sessions && tab === 'past' && (past.length === 0
+          ? <p className="px-5 pb-6 pt-2 text-center text-ink-soft">Riwayat muncul setelah kamu main.</p>
+          : <ul className="divide-y divide-black/[.06] px-4 pb-2">
+              {past.map(s => (
+                <li key={s.schedule_id} className="flex items-center gap-3 py-3">
+                  <JerseyIcon team={s.team} className="h-8 w-auto shrink-0" />
+                  <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{fmtDate(s.date)}</span>
+                  <span className="shrink-0 text-[13px] font-bold text-ink-soft">{JERSEY[s.team].short}</span>
+                </li>
+              ))}
+            </ul>)}
       </section>
 
       <form onSubmit={saveName} className="v2-card space-y-3 p-5">
