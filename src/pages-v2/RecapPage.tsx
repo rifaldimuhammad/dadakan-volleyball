@@ -13,11 +13,8 @@ interface Recap {
   busiest: { date: string; start: string; players: number } | null
   teams: Partial<Record<Team, number>> | null
   top: { name: string; sessions: number }[]
-  points: { team: Team; points: number; wins: number }[]
-  matches: number; total_points: number
-  best_match: { date: string; a: Team; b: Team; sa: number; sb: number } | null
 }
-interface Mine { name: string; sessions: number; first: string; team: Team; teams: Partial<Record<Team, number>>; position: Position; rank: number; of: number; team_points: number }
+interface Mine { name: string; sessions: number; first: string; team: Team; position: Position; rank: number; of: number }
 
 const SLIDE_MS = 5500
 const monthName = (m: string) => new Date(m.slice(0, 7) + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
@@ -67,21 +64,22 @@ function bars(data: { team: Team; value: number; label: string }[]) {
 function buildSlides(r: Recap, me: Mine | null): Slide[] {
   const out: Slide[] = []
   const month = monthName(r.month)
+  const short = month.split(' ')[0]
   out.push({ bg: '#0f111a', body: <>
     <Ball className="rc-in h-16 w-16 text-white" />
-    <Line d={150} className="mt-8 text-[20px] font-bold opacity-80">Recap {month.split(' ')[0]}</Line>
+    <Line d={150} className="mt-8 text-[20px] font-bold opacity-80">Recap {short}</Line>
     <Line d={250} className="mt-2 text-[clamp(52px,16vw,104px)] font-extrabold leading-[.92] tracking-[-0.055em]">Dadakan<br />Volleyball<br />Team</Line>
     <div className="rc-in mt-10 flex gap-2" style={{ '--d': '500ms' } as React.CSSProperties}>{TEAM_ORDER.map((t, i) => <JerseyIcon key={t} team={t} n={i + 1} className="h-14 w-auto" />)}</div>
   </> })
   if (me) out.push({ bg: JERSEY[me.team].hex, ink: JERSEY[me.team].on, body: <>
     <Line className={S}>Halo, {me.name}</Line>
-    <Line d={100} className={`mt-2 ${H}`}>Bulan ini kamu main</Line>
+    <Line d={100} className={`mt-2 ${H}`}>Di {short} kamu main</Line>
     <Big><Count to={me.sessions} /></Big>
     <Line d={300} className={`mt-1 ${H}`}>kali</Line>
     <Line d={450} className={`mt-6 ${S}`}>Pertama kali: {dayName(me.first)}</Line>
   </> })
   out.push({ bg: '#235fa8', body: <>
-    <Line className={H}>Bulan ini kita main</Line>
+    <Line className={H}>Di {short} kita main</Line>
     <Big><Count to={r.sessions} /></Big>
     <Line d={300} className={H}>sesi</Line>
     <Line d={500} className={`mt-6 ${S}`}>{r.slots.toLocaleString('id-ID')} slot terisi di Unggul Sport Center</Line>
@@ -107,7 +105,9 @@ function buildSlides(r: Recap, me: Mine | null): Slide[] {
       <Line d={900} className="mt-4 text-[14px] opacity-70">Jumlah pendaftar tiap tim</Line>
     </> })
   }
-  if (r.top.length) out.push({ bg: '#58a83a', ink: '#0c1f06', body: <>
+  // Juara absen hanya kalau ada yang main lebih dari sekali.
+  const ranked = (r.top[0]?.sessions ?? 0) > 1
+  if (ranked) out.push({ bg: '#58a83a', ink: '#0c1f06', body: <>
     <Line className={S}>Paling rajin datang</Line>
     <Line d={100} className={`mt-2 ${H}`}>Juara absen</Line>
     <ol className="mt-8 space-y-2">
@@ -120,41 +120,9 @@ function buildSlides(r: Recap, me: Mine | null): Slide[] {
       ))}
     </ol>
   </> })
-  if (r.matches > 0 && r.points.length) {
-    const champ = r.points[0]
-    out.push({ bg: JERSEY[champ.team].hex, ink: JERSEY[champ.team].on, body: <>
-      <Line className={S}>Raja poin bulan ini</Line>
-      <span className="rc-pop mt-6 inline-grid h-44 w-44 place-items-center rounded-full bg-white"><JerseyIcon team={champ.team} n={1} className="h-28 w-auto" /></span>
-      <Line d={300} className={`mt-6 ${H}`}>Tim {JERSEY[champ.team].short}</Line>
-      <Big><Count to={champ.points} /></Big>
-      <Line d={500} className={H}>poin</Line>
-    </> })
-    out.push({ bg: '#0f111a', body: <>
-      <Line className={S}>Total poin semua tim</Line>
-      <Line d={100} className={`mt-2 ${H}`}><Count to={r.total_points} /> poin dari {r.matches} pertandingan</Line>
-      {bars(r.points.map(x => ({ team: x.team, value: x.points, label: `${x.points}` })))}
-    </> })
-  }
-  if (r.best_match) {
-    const b = r.best_match
-    out.push({ bg: '#cc3f2e', body: <>
-      <Line className={S}>Pertandingan paling seru</Line>
-      <Line d={100} className={`mt-2 ${H}`}>{dayName(b.date)}</Line>
-      <div className="rc-in mt-10 flex items-center justify-between gap-3" style={{ '--d': '300ms' } as React.CSSProperties}>
-        {[[b.a, b.sa], [b.b, b.sb]].map(([t, n], i) => (
-          <div key={i} className="flex flex-1 flex-col items-center gap-2 rounded-[24px] bg-white/15 py-5">
-            <JerseyIcon team={t as Team} className="h-14 w-auto" />
-            <b className="text-[56px] font-extrabold leading-none tabular-nums">{n}</b>
-            <span className="text-[16px] font-bold">{JERSEY[t as Team].short}</span>
-          </div>
-        ))}
-      </div>
-      <Line d={500} className={`mt-6 ${S}`}>{b.sa + b.sb} poin dalam 30 menit</Line>
-    </> })
-  }
   if (me) out.push({ bg: '#0f111a', body: <>
     <Line className={S}>Rapor kamu</Line>
-    <Line d={100} className={`mt-2 ${H}`}>Peringkat #{me.rank} paling rajin dari {me.of} pemain</Line>
+    <Line d={100} className={`mt-2 ${H}`}>{ranked ? `Peringkat #${me.rank} paling rajin dari ${me.of} pemain` : `Kamu salah satu dari ${me.of} pemain ${short}`}</Line>
     <div className="mt-8 grid grid-cols-2 gap-3">
       <div className="rc-in rounded-[24px] bg-white/10 p-4" style={{ '--d': '300ms' } as React.CSSProperties}>
         <JerseyIcon team={me.team} className="h-12 w-auto" />
@@ -164,9 +132,6 @@ function buildSlides(r: Recap, me: Mine | null): Slide[] {
         <Icon name={me.position === 'setter' ? 'bolt' : 'users'} />
         <p className="mt-3 text-[13px] opacity-70">Posisi</p><b className="text-[22px] font-extrabold">{me.position === 'setter' ? 'Toser' : 'Pemukul'}</b>
       </div>
-      {me.team_points > 0 && <div className="rc-in col-span-2 rounded-[24px] bg-white/10 p-4" style={{ '--d': '540ms' } as React.CSSProperties}>
-        <p className="text-[13px] opacity-70">Poin timmu di sesi yang kamu ikuti</p><b className="text-[34px] font-extrabold tabular-nums"><Count to={me.team_points} /></b>
-      </div>}
     </div>
   </> })
   out.push({ bg: '#0f111a', body: <>
@@ -302,7 +267,6 @@ export default function RecapPage() {
     setRun(r => r + 1); setPlaying(true)
   }
 
-  const now = new Date().toLocaleDateString('sv-SE').slice(0, 7)
   return (
     <div className="v2-root theme-dvt flex min-h-[100dvh] flex-col bg-forest text-white">
       <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
@@ -317,7 +281,7 @@ export default function RecapPage() {
           <>
             <div className="flex gap-2">{TEAM_ORDER.map((t, i) => <JerseyIcon key={t} team={t} n={i + 1} className="cta-jersey h-14 w-auto" />)}</div>
             <h1 className="mt-6 text-[clamp(44px,13vw,76px)] font-extrabold leading-[.95] tracking-[-0.05em]">Recap {monthName(recap.month)}</h1>
-            <p className="mt-3 text-[17px] text-white/80">{recap.sessions} sesi, {recap.players} pemain. {current?.slice(0, 7) === now ? 'Bulan ini belum selesai, angkanya masih bisa bertambah.' : 'Putar dan lihat bulan kita.'}</p>
+            <p className="mt-3 text-[17px] text-white/80">{recap.sessions} sesi, {recap.players} pemain. Putar dan lihat bulan kita.</p>
             <form className="mt-8" onSubmit={e => { e.preventDefault(); start(true) }}>
               <label htmlFor="rc-name" className="text-[14px] font-bold text-white/80">Namamu (opsional, untuk recap pribadi)</label>
               <input id="rc-name" value={name} onChange={e => setName(e.target.value)} maxLength={40} placeholder="Nama saat daftar" autoComplete="name"
@@ -343,7 +307,7 @@ export default function RecapPage() {
   )
 }
 
-/** Ajakan menonton recap, tampil di halaman jadwal kalau sudah ada data. */
+/** Ajakan menonton recap bulan terakhir yang sudah selesai, tampil di halaman jadwal. */
 export function RecapCta() {
   const [m, setM] = useState<string | null>(null)
   useEffect(() => {
@@ -351,11 +315,11 @@ export function RecapCta() {
   }, [])
   if (!m) return null
   return (
-    <Link to="/recap" className="group flex items-center gap-4 rounded-[28px] bg-forest p-4 text-white md:p-5">
+    <Link to={`/recap/${m.slice(0, 7)}`} className="group flex items-center gap-4 rounded-[28px] bg-forest p-4 text-white md:p-5">
       <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-white text-forest"><Icon name="play" /></span>
       <span className="min-w-0 flex-1">
         <b className="block text-[17px] font-extrabold leading-tight tracking-[-0.02em] md:text-[21px]">Recap {monthName(m)}</b>
-        <span className="text-[14px] text-white/80">Putar rangkuman bulan ini, lengkap dengan recap pribadimu</span>
+        <span className="text-[14px] text-white/80">Putar rangkuman {monthName(m).split(' ')[0]}, lengkap dengan recap pribadimu</span>
       </span>
       <span aria-hidden="true" className="hidden -space-x-3 sm:flex">{TEAM_ORDER.map(t => <JerseyIcon key={t} team={t} className="h-8 w-auto" />)}</span>
     </Link>

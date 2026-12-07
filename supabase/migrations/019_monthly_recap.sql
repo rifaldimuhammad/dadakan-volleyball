@@ -1,15 +1,16 @@
 -- 019_monthly_recap.sql
--- Recap bulanan bergaya story. Dihitung di database karena sesi lama tidak terbaca publik.
+-- Recap bulanan bergaya story, hanya untuk bulan yang sudah selesai.
+-- Dihitung di database karena sesi lama tidak terbaca publik.
 -- Hanya mengeluarkan angka dan nama pemain (nama memang tampil di halaman jadwal), tidak pernah nomor telepon.
--- Prasyarat: 018_match_scores.sql. IDEMPOTEN.
+-- Skor pertandingan belum dipakai. IDEMPOTEN.
 
--- Bulan yang punya pemain, terbaru dulu.
+-- Bulan yang sudah selesai dan punya pemain, terbaru dulu.
 create or replace function public.recap_months()
 returns table (month date, sessions int)
 language sql stable security definer set search_path = public as $$
   select date_trunc('month', s.date)::date, count(distinct s.id)::int
   from schedules s join players p on p.schedule_id = s.id
-  where p.roster <> 'waiting' and p.dp_status <> 'cancelled' and s.date <= current_date
+  where p.roster <> 'waiting' and p.dp_status <> 'cancelled' and s.date < date_trunc('month', current_date)
   group by 1 order by 1 desc;
 $$;
 
@@ -19,17 +20,11 @@ returns json
 language sql stable security definer set search_path = public as $$
   with s as (
     select * from schedules
-    where date >= date_trunc('month', p_month) and date < date_trunc('month', p_month) + interval '1 month' and date <= current_date
+    where date >= date_trunc('month', p_month) and date < date_trunc('month', p_month) + interval '1 month'
+      and date < date_trunc('month', current_date)
   ), p as (
     select p.*, s.date, s.start_time from players p join s on s.id = p.schedule_id
     where p.roster <> 'waiting' and p.dp_status <> 'cancelled'
-  ), m as (
-    select ms.* from match_scores ms join s on s.id = ms.schedule_id
-  ), tp as (
-    select team, sum(pts)::int pts, sum(win)::int wins from (
-      select team_a team, score_a pts, (score_a > score_b)::int win from m
-      union all select team_b, score_b, (score_b > score_a)::int from m
-    ) x group by team
   )
   select json_build_object(
     'month', date_trunc('month', p_month)::date,
@@ -43,11 +38,7 @@ language sql stable security definer set search_path = public as $$
     'busiest', (select json_build_object('date', date, 'start', start_time, 'players', count(*)) from p group by schedule_id, date, start_time order by count(*) desc, date limit 1),
     'teams', (select json_object_agg(team, n) from (select team, count(*) n from p group by team) t),
     'top', (select coalesce(json_agg(json_build_object('name', name, 'sessions', n) order by n desc, name), '[]') from (
-      select min(name) name, count(distinct schedule_id) n from p group by name_normalized order by n desc, min(name) limit 5) t),
-    'points', (select coalesce(json_agg(json_build_object('team', team, 'points', pts, 'wins', wins) order by pts desc), '[]') from tp),
-    'matches', (select count(*) from m),
-    'total_points', (select coalesce(sum(score_a + score_b), 0) from m),
-    'best_match', (select json_build_object('date', s.date, 'a', team_a, 'b', team_b, 'sa', score_a, 'sb', score_b) from m join s on s.id = m.schedule_id order by score_a + score_b desc limit 1)
+      select min(name) name, count(distinct schedule_id) n from p group by name_normalized order by n desc, min(name) limit 5) t)
   );
 $$;
 
@@ -57,7 +48,8 @@ returns json
 language sql stable security definer set search_path = public as $$
   with s as (
     select * from schedules
-    where date >= date_trunc('month', p_month) and date < date_trunc('month', p_month) + interval '1 month' and date <= current_date
+    where date >= date_trunc('month', p_month) and date < date_trunc('month', p_month) + interval '1 month'
+      and date < date_trunc('month', current_date)
   ), p as (
     select p.*, s.date from players p join s on s.id = p.schedule_id
     where p.roster <> 'waiting' and p.dp_status <> 'cancelled'
@@ -71,12 +63,9 @@ language sql stable security definer set search_path = public as $$
     'sessions', (select count(distinct schedule_id) from me),
     'first', (select min(date) from me),
     'team', (select team from me group by team order by count(*) desc, team limit 1),
-    'teams', (select json_object_agg(team, n) from (select team, count(*) n from me group by team) t),
     'position', (select position from me group by position order by count(*) desc limit 1),
     'rank', (select r from rank where name_normalized = (select name_normalized from me limit 1)),
-    'of', (select count(*) from rank),
-    'team_points', (select coalesce(sum(case when ms.team_a = me.team then ms.score_a when ms.team_b = me.team then ms.score_b end), 0)
-                    from me join match_scores ms on ms.schedule_id = me.schedule_id and me.team in (ms.team_a, ms.team_b))
+    'of', (select count(*) from rank)
   ) end;
 $$;
 
