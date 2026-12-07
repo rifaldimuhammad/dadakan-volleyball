@@ -12,6 +12,7 @@ import RequireAdmin from './components/RequireAdmin'
 import RecapPage from './pages-v2/RecapPage'
 import MasukPage, { PemainPage, ProfilPage } from './pages-v2/AccountPages'
 import { AccountProvider } from './lib/account'
+import UpdatePrompt from './components-v2/UpdatePrompt'
 
 /** Redirect link lama /v2/jadwal/:id (dan /v1/*) -> path utama agar tidak putus. */
 function RedirectWithId({ to }: { to: (id: string) => string }) {
@@ -31,6 +32,7 @@ export default function App() {
   return (
     <AccountProvider>
     <ScrollToTop />
+    <UpdatePrompt />
     <Routes>
       {/* === Versi utama (final) === */}
       <Route path="/" element={<LandingPage />} />
