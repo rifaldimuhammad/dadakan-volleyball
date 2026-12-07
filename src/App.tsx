@@ -8,6 +8,7 @@ import AdminDashboard from './pages-v2/AdminDashboardV2'
 import GalleryManager from './pages-v2/GalleryManagerV2'
 import PaymentSettings from './pages-v2/PaymentSettingsV2'
 import RequireAdmin from './components/RequireAdmin'
+import RecapPage from './pages-v2/RecapPage'
 
 /** Redirect link lama /v2/jadwal/:id (dan /v1/*) -> path utama agar tidak putus. */
 function RedirectWithId({ to }: { to: (id: string) => string }) {
@@ -33,6 +34,8 @@ export default function App() {
       <Route path="/jadwal" element={<Home />} />
       <Route path="/landing-page" element={<Navigate to="/" replace />} />
       <Route path="/jadwal/:id" element={<SchedulePage />} />
+      <Route path="/recap" element={<RecapPage />} />
+      <Route path="/recap/:month" element={<RecapPage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
       <Route path="/admin/galeri" element={<RequireAdmin><GalleryManager /></RequireAdmin>} />

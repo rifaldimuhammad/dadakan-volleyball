@@ -9,6 +9,7 @@ import SimCta from '../components-v2/SimCta'
 import GuideCta from '../components-v2/GuideCta'
 import HowTo from '../components-v2/HowTo'
 import { ContactSection, PaySection } from '../components-v2/PayContact'
+import { RecapCta } from './RecapPage'
 
 export default function HomeV2() {
   const pay = usePaymentInfo()
@@ -46,6 +47,8 @@ export default function HomeV2() {
         )}
 
         {next && list && <SimCta to={`/jadwal/${scheduleSlug(next, list)}#simulasi`} />}
+
+        <RecapCta />
 
         {list && (guide
           ? <HowTo onSkip={() => { setGuide(false); setFlag(JOINED_KEY) }} />
