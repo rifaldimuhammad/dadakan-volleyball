@@ -16,7 +16,7 @@ const GUIDE_KEY = 'dvt_panduan_booking'
 
 function Status({ s }: { s: DpStatus }) {
   const paid = s === 'paid' || s === 'paid_full'
-  return <span className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold ${paid ? 'bg-forest text-white' : 'bg-white/90 text-forest'}`}>{paid && <Icon name="check" small />}{DP_STATUS[s].short}</span>
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-bold ${paid ? 'bg-forest text-white' : 'bg-white/90 text-forest'}`}>{paid && <Icon name="check" small />}{DP_STATUS[s].short}</span>
 }
 
 /** Pilih tim lewat tab, lihat pemainnya, lalu gabung. Khusus pengunjung. */
@@ -57,7 +57,12 @@ export default function PublicTeams({ schedule, players, people = {}, onProfile,
           : <span className="block truncate text-[18px] font-extrabold leading-tight tracking-[-0.02em]">{p.name}</span>}
         {by && <span className="block truncate text-[12px] font-semibold opacity-80">dibawa {by.name}</span>}
         <span className="block text-[14px] font-semibold">{p.position === 'setter' ? 'Toser' : 'Pemukul'}{p.is_newbie && ', newbie'}</span>
-        {showDp && <Status s={effectiveDpStatus(p, schedule)} />}
+        {(showDp || p.payment_method) && (
+          <span className="mt-2 flex flex-wrap items-center gap-1.5">
+            {showDp && <Status s={effectiveDpStatus(p, schedule)} />}
+            {p.payment_method && <span className="inline-flex items-center rounded-full border border-current px-2.5 py-[3px] text-[12px] font-bold">{p.payment_method === 'cash' ? 'Cash' : 'QRIS'}</span>}
+          </span>
+        )}
       </span>
     </li>
     )

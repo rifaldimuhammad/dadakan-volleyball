@@ -19,14 +19,14 @@ import JerseyIcon from '../components-v2/JerseyIcon'
 import ProfileSheet from '../components-v2/PlayerProfile'
 import { cancelLink } from './AccountPages'
 
-/** Pilihan cara bayar (khusus admin). */
-function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; disabled?: boolean; onPick: (m: PaymentMethod) => void }) {
+/** Pilihan cara bayar (khusus admin). Bisa diisi sebelum bayar; ketuk lagi untuk mengosongkan. */
+function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; disabled?: boolean; onPick: (m: PaymentMethod | null) => void }) {
   return (
     <div className="mt-3">
-      <p className="v2-label">Cara bayar</p>
+      <p className="v2-label">Cara bayar <span className="font-normal text-ink-muted">(boleh diisi walau belum bayar)</span></p>
       <div className="grid grid-cols-2 gap-2">
         {([['qris', 'QRIS'], ['cash', 'Cash']] as const).map(([k, label]) => (
-          <button key={k} type="button" disabled={disabled} aria-pressed={value === k} onClick={() => onPick(k)}
+          <button key={k} type="button" disabled={disabled} aria-pressed={value === k} onClick={() => onPick(value === k ? null : k)}
             className={`rounded-2xl border px-3 py-2.5 text-sm font-bold transition disabled:opacity-40
               ${value === k ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>{label}</button>
         ))}
@@ -208,8 +208,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
       newRoster = destCore < cap.core ? 'core' : 'reserve'
     }
 
-    const isPaid = eDp === 'paid' || eDp === 'paid_full'
-    const method = isPaid ? ePay : null
+    const method = eDp === 'cancelled' ? null : ePay
     const { error } = await supabase.from('players')
       .update({ team: eTeam, position: ePos, dp_status: eDp, is_newbie: eNewbie, roster: newRoster, ...(method !== (edit.payment_method ?? null) && { payment_method: method }) })
       .eq('id', edit.id)
@@ -251,7 +250,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     if (e) return setAErr(e)
     setAssign(null); setSwapTarget(''); load()
   }
-  async function setWaitingPay(m: PaymentMethod) {
+  async function setWaitingPay(m: PaymentMethod | null) {
     if (!assign) return
     setADpBusy(true); setAErr('')
     const { error } = await supabase.from('players').update({ payment_method: m }).eq('id', assign.id)
@@ -268,7 +267,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     setADpBusy(false)
     if (error) { console.error(error); return setAErr('Gagal mengubah status DP. Coba lagi.') }
     // Sinkronkan snapshot popup supaya panel Tukar langsung muncul tanpa tutup popup.
-    setAssign({ ...assign, dp_status: status, payment_method: status === 'paid' || status === 'paid_full' ? assign.payment_method : null })
+    setAssign({ ...assign, dp_status: status, payment_method: status === 'cancelled' ? null : assign.payment_method })
     load()
   }
 
@@ -652,7 +651,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 Tandai Lunas (bayar penuh)
               </button>
             )}
-            {(eDp === 'paid' || eDp === 'paid_full') && <PayMethod value={ePay} onPick={setEPay} />}
+            {eDp !== 'cancelled' && <PayMethod value={ePay} onPick={setEPay} />}
             <p className="mt-1.5 text-[12px] text-ink-muted">
               Belum DP = belum bayar · Sudah DP = DP dikonfirmasi, slot aman · Lunas = HTM dibayar penuh · Expired = lewat tenggat · Batal = tidak jadi ikut (data tetap disimpan).
             </p>
@@ -777,7 +776,7 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 Tandai Lunas
               </button>
             </div>
-            {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
+            {assign.dp_status !== 'cancelled' && (
               <PayMethod value={assign.payment_method ?? null} disabled={aDpBusy} onPick={setWaitingPay} />
             )}
             {(assign.dp_status === 'paid' || assign.dp_status === 'paid_full') && (
