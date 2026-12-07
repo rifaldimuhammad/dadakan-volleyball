@@ -16,6 +16,8 @@ export default function AdminDashboardV2() {
   const [err, setErr] = useState('')
   const [delBusy, setDelBusy] = useState(false)
   const [delErr, setDelErr] = useState('')
+  const [tab, setTab] = useState<'next' | 'done'>('next')
+  const [toggling, setToggling] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const [s, p] = await Promise.all([
@@ -52,6 +54,21 @@ export default function AdminDashboardV2() {
     }
     setDel(null); setDelErr(''); load()
   }
+  /** Aktif/nonaktif langsung dari kartu. Data pemain tetap tersimpan. */
+  async function toggle(s: Schedule) {
+    setToggling(s.id); setErr('')
+    const status = s.status === 'active' ? 'inactive' : 'active'
+    const { data, error } = await supabase.from('schedules').update({ status }).eq('id', s.id).select('id')
+    setToggling(null)
+    if (error || !data?.length) { console.error(error); return setErr('Status gagal diubah. Coba keluar lalu masuk lagi.') }
+    load()
+  }
+  const today = new Date().toLocaleDateString('sv-SE')
+  const upcoming = (list ?? []).filter(s => s.date >= today).reverse()
+  const past = (list ?? []).filter(s => s.date < today)
+  const shown = tab === 'next' ? upcoming : past
+  const tabBtn = (on: boolean) => `flex-1 rounded-full px-4 py-2.5 text-[15px] font-bold transition ${on ? 'bg-forest text-white' : 'text-ink-soft hover:bg-black/5'}`
+
   async function logout() { await supabase.auth.signOut(); nav('/admin/login') }
 
   return (
@@ -93,8 +110,20 @@ export default function AdminDashboardV2() {
         )}
 
         {list && list.length > 0 && (
+          <div role="tablist" aria-label="Jadwal" className="flex gap-1 rounded-full bg-white p-1 shadow-sm">
+            <button role="tab" aria-selected={tab === 'next'} onClick={() => setTab('next')} className={tabBtn(tab === 'next')}>Akan datang ({upcoming.length})</button>
+            <button role="tab" aria-selected={tab === 'done'} onClick={() => setTab('done')} className={tabBtn(tab === 'done')}>Sudah beres ({past.length})</button>
+          </div>
+        )}
+        {list && list.length > 0 && shown.length === 0 && (
+          <p className="v2-card p-8 text-center text-ink-muted">{tab === 'next' ? 'Belum ada jadwal yang akan datang.' : 'Belum ada jadwal yang sudah lewat.'}</p>
+        )}
+        {tab === 'done' && shown.length > 0 && (
+          <p className="text-[13px] text-ink-muted">Jadwal yang sudah lewat disimpan untuk recap bulanan. Nonaktifkan saja kalau tidak ingin tampil.</p>
+        )}
+        {shown.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
-        {list.map((s, i) => {
+        {shown.map((s, i) => {
           const cnt = counts[s.id] ?? { active: 0, waiting: 0, paid: 0 }
           const cap = 4 * capacityOf(s).maxTeam
           const dpOn = (s.dp_amount ?? 0) > 0
@@ -127,8 +156,12 @@ export default function AdminDashboardV2() {
               <div className="grid grid-cols-3 gap-2 border-t border-slate-100 p-3">
                 <Link to={`/admin/jadwal/${scheduleSlug(s, list!)}`} className="v2-btn v2-btn-sm">Lihat</Link>
                 <button className="v2-btn v2-btn-ghost v2-btn-sm" onClick={() => setForm(s)}>Edit</button>
-                <button className="v2-btn v2-btn-ghost v2-btn-sm !text-red-600 hover:!bg-red-50" onClick={() => setDel(s)}>Hapus</button>
+                <button className="v2-btn v2-btn-ghost v2-btn-sm" disabled={toggling === s.id} onClick={() => toggle(s)}>{toggling === s.id ? '...' : active ? 'Nonaktifkan' : 'Aktifkan'}</button>
               </div>
+              {/* Hapus hanya untuk jadwal kosong (salah input), supaya data pemain tidak hilang. */}
+              {cnt.active + cnt.waiting === 0 && (
+                <button className="w-full border-t border-slate-100 py-2.5 text-[13px] font-semibold text-red-600 hover:bg-red-50" onClick={() => setDel(s)}>Hapus jadwal kosong ini</button>
+              )}
             </div>
           )
         })}
@@ -151,8 +184,7 @@ export default function AdminDashboardV2() {
       {del && (
         <Sheet title="Hapus jadwal?" onClose={() => { setDel(null); setDelErr('') }}>
           <p className="text-ink-soft">
-            Semua data pemain pada jadwal ini juga akan dihapus dan <b className="text-ink">tidak dapat dibatalkan</b>.
-            Untuk menyembunyikan saja, ubah status menjadi Nonaktif lewat Edit.
+            Jadwal ini belum punya pemain. Penghapusan <b className="text-ink">tidak dapat dibatalkan</b>.
           </p>
           {delErr && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600">{delErr}</p>}
           <div className="grid grid-cols-2 gap-3">
