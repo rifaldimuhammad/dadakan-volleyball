@@ -86,6 +86,7 @@ export async function signUp(name: string, phone: string, password: string): Pro
     if (code === 'invalid_phone') return 'Nomor WA belum benar. Contoh: 081234567890.'
     if (code === 'weak_password') return 'Password minimal 8 karakter.'
     if (code === 'invalid_name') return 'Nama maksimal 40 huruf.'
+    if (code) return 'Akun gagal dibuat. Coba lagi sebentar lagi.'
     console.error(error)
     return NET
   }
