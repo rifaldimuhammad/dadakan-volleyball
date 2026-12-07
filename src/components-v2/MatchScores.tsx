@@ -6,20 +6,22 @@ import { TEAM_ORDER } from '../lib/schedules'
 import { JERSEY } from './jersey'
 import JerseyIcon from './JerseyIcon'
 
+/** Skor satu pertandingan 30 menit: jumlah poin semua set (biasanya 1–2 set). */
 export interface MatchScore { schedule_id: string; match_no: number; team_a: Team; team_b: Team; played_on: string; score_a: number; score_b: number }
 
-interface Row { team: Team; main: number; menang: number; seri: number; kalah: number; poin: number; lawan: number }
+interface Row { team: Team; main: number; menang: number; poin: number }
 
-/** Klasemen: urut menang, lalu selisih poin, lalu poin dicetak. */
+/** Leaderboard satu sesi: urut total poin, lalu jumlah menang. */
 export function standings(scores: MatchScore[]): Row[] {
-  const t = Object.fromEntries(TEAM_ORDER.map(team => [team, { team, main: 0, menang: 0, seri: 0, kalah: 0, poin: 0, lawan: 0 }])) as Record<Team, Row>
+  const t = Object.fromEntries(TEAM_ORDER.map(team => [team, { team, main: 0, menang: 0, poin: 0 }])) as Record<Team, Row>
   for (const s of scores) {
     const a = t[s.team_a], b = t[s.team_b]
     a.main++; b.main++
-    a.poin += s.score_a; a.lawan += s.score_b; b.poin += s.score_b; b.lawan += s.score_a
-    if (s.score_a > s.score_b) { a.menang++; b.kalah++ } else if (s.score_b > s.score_a) { b.menang++; a.kalah++ } else { a.seri++; b.seri++ }
+    a.poin += s.score_a; b.poin += s.score_b
+    if (s.score_a > s.score_b) a.menang++
+    else if (s.score_b > s.score_a) b.menang++
   }
-  return Object.values(t).sort((x, y) => y.menang - x.menang || (y.poin - y.lawan) - (x.poin - x.lawan) || y.poin - x.poin)
+  return Object.values(t).sort((x, y) => y.poin - x.poin || y.menang - x.menang)
 }
 
 /** Sudah lewat waktu tertentu? Dicek ulang tiap 30 detik. */
@@ -33,19 +35,19 @@ function useReached(at: Date) {
   return ok
 }
 
-function useScores(scheduleId?: string) {
+function useScores(scheduleId: string | null) {
   const [list, setList] = useState<MatchScore[] | null>(null)
   useEffect(() => {
+    if (!scheduleId) return
     let live = true
     const load = async () => {
-      const q = supabase.from('match_scores').select('*').order('match_no')
-      const { data, error } = await (scheduleId ? q.eq('schedule_id', scheduleId) : q)
+      const { data, error } = await supabase.from('match_scores').select('*').eq('schedule_id', scheduleId).order('match_no')
       if (error) console.error(error)
       if (live) setList((data as MatchScore[]) ?? [])
     }
     load()
-    const ch = supabase.channel(`skor-${scheduleId ?? 'semua'}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'match_scores' }, load)
+    const ch = supabase.channel(`skor-${scheduleId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'match_scores', filter: `schedule_id=eq.${scheduleId}` }, load)
       .subscribe()
     return () => { live = false; supabase.removeChannel(ch) }
   }, [scheduleId])
@@ -61,14 +63,42 @@ function Team({ team }: { team: Team }) {
   )
 }
 
+function Board({ scores }: { scores: MatchScore[] }) {
+  const rows = standings(scores)
+  const top = rows[0].poin
+  return (
+    <ol className="space-y-1.5 px-3 pb-2 pt-3">
+      {rows.map((r, i) => {
+        const lead = i === 0 && r.poin > 0 && r.poin > rows[1].poin
+        return (
+          <li key={r.team} className={`flex items-center gap-3 rounded-[18px] px-3 py-2.5 ${lead ? 'bg-forest text-white' : 'bg-canvas'}`}>
+            <b className="w-5 text-center text-[18px] font-extrabold tabular-nums">{i + 1}</b>
+            <JerseyIcon team={r.team} className="h-9 w-auto shrink-0" />
+            <span className="min-w-0 flex-1">
+              <b className="block text-[17px] font-extrabold leading-tight tracking-[-0.02em]">{JERSEY[r.team].short}</b>
+              <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-black/10">
+                <span className="block h-full rounded-full" style={{ width: `${top ? (r.poin / top) * 100 : 0}%`, background: JERSEY[r.team].hex }} />
+              </span>
+            </span>
+            <span className="text-right tabular-nums">
+              <b className="block text-[22px] font-extrabold leading-none">{r.poin}</b>
+              <span className={`text-[12px] ${lead ? 'text-white/80' : 'text-ink-muted'}`}>poin, {r.menang} menang</span>
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 const num = 'w-14 rounded-xl border border-black/10 bg-canvas py-2 text-center text-[18px] font-extrabold tabular-nums outline-none focus:border-ink'
 
-/** Hasil pertandingan satu sesi. Muncul saat jam main dimulai. Admin bisa mengisi skor. */
+/** Leaderboard dan hasil pertandingan satu sesi. Muncul saat jam main dimulai. Admin mengisi skor di sini. */
 export function SessionScores({ schedule, admin = false }: { schedule: Schedule; admin?: boolean }) {
   const start = useMemo(() => sessionStart(schedule), [schedule])
   const started = useReached(start)
   const games = useMemo(() => matchups(schedule), [schedule])
-  const saved = useScores(started ? schedule.id : undefined)
+  const saved = useScores(started ? schedule.id : null)
   const [draft, setDraft] = useState<Record<number, [string, string]>>({})
   const [busy, setBusy] = useState<number | null>(null)
   const [err, setErr] = useState('')
@@ -77,7 +107,6 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
   const mine = saved.filter(s => s.schedule_id === schedule.id)
   const byNo = new Map(mine.map(s => [s.match_no, s]))
   if (!admin && mine.length === 0) return null
-  const leader = mine.length ? standings(mine)[0] : null
 
   const value = (i: number, side: 0 | 1) => draft[i]?.[side] ?? (byNo.has(i) ? String(side ? byNo.get(i)!.score_b : byNo.get(i)!.score_a) : '')
   const edit = (i: number, side: 0 | 1, v: string) => setDraft(d => {
@@ -101,12 +130,15 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
 
   return (
     <section id="hasil" className="v2-card overflow-hidden">
-      <div className="flex items-baseline justify-between gap-3 px-5 pt-5">
-        <h2 className="text-[22px] font-extrabold tracking-[-0.04em] text-ink">Hasil pertandingan</h2>
-        {leader && leader.menang > 0 && <span className="text-[13px] font-bold text-ink-soft">Unggul: {JERSEY[leader.team].short}</span>}
+      <div className="px-5 pt-5">
+        <h2 className="text-[24px] font-extrabold tracking-[-0.04em] text-ink">Leaderboard</h2>
+        <p className="mt-0.5 text-[13px] text-ink-muted">Total poin tiap tim dari semua pertandingan sesi ini.</p>
       </div>
-      {admin && <p className="px-5 pt-1 text-[13px] text-ink-muted">Isi skor saat waktu habis, lalu Simpan. Kosongkan keduanya untuk menghapus.</p>}
-      <ol className="divide-y divide-black/[.06] px-5 py-2">
+      {mine.length > 0 ? <Board scores={mine} /> : <p className="mx-5 mt-3 rounded-xl bg-canvas px-3 py-3 text-center text-[13px] text-ink-muted">Belum ada skor. Isi skor pertandingan di bawah.</p>}
+
+      <h3 className="px-5 pt-4 text-[17px] font-extrabold tracking-[-0.02em] text-ink">Hasil pertandingan</h3>
+      {admin && <p className="px-5 pt-0.5 text-[13px] text-ink-muted">Isi jumlah poin semua set saat 30 menit habis, lalu Simpan. Kosongkan keduanya untuk menghapus.</p>}
+      <ol className="divide-y divide-black/[.06] px-5 pb-2">
         {games.map((g, i) => {
           const s = byNo.get(i)
           if (!admin && !s) return null
@@ -118,9 +150,9 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
                 <Team team={g.a} />
                 {admin ? (
                   <span className="flex shrink-0 items-center gap-1.5">
-                    <input aria-label={`Skor ${JERSEY[g.a].short}`} inputMode="numeric" className={num} value={value(i, 0)} onChange={e => edit(i, 0, e.target.value)} />
+                    <input aria-label={`Poin ${JERSEY[g.a].short}`} inputMode="numeric" className={num} value={value(i, 0)} onChange={e => edit(i, 0, e.target.value)} />
                     <span className="text-ink-muted">–</span>
-                    <input aria-label={`Skor ${JERSEY[g.b].short}`} inputMode="numeric" className={num} value={value(i, 1)} onChange={e => edit(i, 1, e.target.value)} />
+                    <input aria-label={`Poin ${JERSEY[g.b].short}`} inputMode="numeric" className={num} value={value(i, 1)} onChange={e => edit(i, 1, e.target.value)} />
                   </span>
                 ) : (
                   <b className="shrink-0 text-[24px] font-extrabold tabular-nums tracking-[-0.03em]">
@@ -139,55 +171,6 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
         })}
       </ol>
       {err && <p className="mx-5 mb-4 rounded-xl bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">{err}</p>}
-    </section>
-  )
-}
-
-/** Klasemen tim dari semua skor yang tersimpan. Tidak tampil kalau belum ada skor. */
-export function Leaderboard() {
-  const all = useScores()
-  const [month, setMonth] = useState(true)
-  if (!all || all.length === 0) return null
-  const ym = new Date().toLocaleDateString('sv-SE').slice(0, 7)
-  const thisMonth = all.filter(s => s.played_on.startsWith(ym))
-  const list = month ? thisMonth : all
-  const rows = standings(list)
-  const tab = (on: boolean) => `rounded-full px-4 py-2 text-[13px] font-bold transition ${on ? 'bg-grass text-white' : 'text-ink-soft hover:bg-court-50'}`
-
-  return (
-    <section className="v2-card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
-        <h2 className="text-[26px] font-bold tracking-[-0.04em] text-ink">Leaderboard</h2>
-        <div role="tablist" className="flex rounded-full bg-canvas p-1">
-          <button role="tab" aria-selected={month} onClick={() => setMonth(true)} className={tab(month)}>Bulan ini</button>
-          <button role="tab" aria-selected={!month} onClick={() => setMonth(false)} className={tab(!month)}>Semua</button>
-        </div>
-      </div>
-      {list.length === 0
-        ? <p className="px-5 py-8 text-center text-ink-soft">Belum ada pertandingan bulan ini.</p>
-        : (
-          <ol className="px-3 py-3">
-            {rows.map((r, i) => {
-              const diff = r.poin - r.lawan
-              const top = i === 0 && r.menang > 0
-              return (
-                <li key={r.team} className={`flex items-center gap-3 rounded-[18px] px-3 py-3 ${top ? 'bg-forest text-white' : ''}`}>
-                  <b className="w-6 text-center text-[20px] font-extrabold tabular-nums">{i + 1}</b>
-                  <JerseyIcon team={r.team} className="h-9 w-auto shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[17px] font-extrabold tracking-[-0.02em]">{JERSEY[r.team].short}</b>
-                    <span className={`text-[13px] tabular-nums ${top ? 'text-white/80' : 'text-ink-muted'}`}>{r.main} main{r.seri ? `, ${r.seri} seri` : ''}</span>
-                  </span>
-                  <span className="text-right tabular-nums">
-                    <b className="block text-[20px] font-extrabold leading-tight">{r.menang}–{r.kalah}</b>
-                    <span className={`text-[12px] ${top ? 'text-white/80' : 'text-ink-muted'}`}>{diff > 0 ? '+' : ''}{diff} poin</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        )}
-      <p className="px-5 pb-4 text-[12px] text-ink-muted">Urutan: jumlah menang, lalu selisih poin.</p>
     </section>
   )
 }

@@ -1,7 +1,7 @@
 -- 018_match_scores.sql
 -- Skor tiap pertandingan dalam satu sesi. match_no mengikuti urutan buildRounds (0 = pertandingan pertama).
--- played_on = tanggal sesi, untuk leaderboard per bulan.
--- Diisi admin, dibaca publik (hasil sesi dan leaderboard). IDEMPOTEN.
+-- played_on = tanggal sesi. Skor = jumlah poin semua set dalam satu pertandingan 30 menit.
+-- Diisi admin, dibaca publik (leaderboard per sesi). IDEMPOTEN.
 create table if not exists public.match_scores (
   schedule_id uuid not null references public.schedules(id) on delete cascade,
   match_no int not null check (match_no >= 0),

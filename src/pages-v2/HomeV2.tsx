@@ -9,7 +9,6 @@ import SimCta from '../components-v2/SimCta'
 import GuideCta from '../components-v2/GuideCta'
 import HowTo from '../components-v2/HowTo'
 import { ContactSection, PaySection } from '../components-v2/PayContact'
-import { Leaderboard } from '../components-v2/MatchScores'
 
 export default function HomeV2() {
   const pay = usePaymentInfo()
@@ -80,8 +79,6 @@ export default function HomeV2() {
             {shown.length === 0 && <p className="rounded-[20px] bg-white p-8 text-center text-ink-soft">Tidak ada sesi yang cocok. Coba tanggal lain.</p>}
           </section>
         )}
-
-        <Leaderboard />
 
         <PaySection />
         <ContactSection />
