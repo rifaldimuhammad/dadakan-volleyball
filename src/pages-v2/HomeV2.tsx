@@ -13,6 +13,8 @@ import { useAccount } from '../lib/account'
 import { useMySessions } from './AccountPages'
 import { JERSEY } from '../components-v2/jersey'
 import Avatar from '../components-v2/Avatar'
+import { Icon } from '../components-v2/brand'
+import JerseyIcon from '../components-v2/JerseyIcon'
 
 export default function HomeV2() {
   const pay = usePaymentInfo()
@@ -39,13 +41,17 @@ export default function HomeV2() {
         {list?.length === 0 && <p className="rounded-[20px] bg-white p-10 text-center text-ink-soft">Belum ada jadwal. Jadwal baru akan muncul di sini.</p>}
 
         {myNext && profile && (
-          <Link to={`/jadwal/${myNext.schedule_id}`} className="flex items-center gap-4 rounded-[24px] p-4 md:p-5" style={{ background: JERSEY[myNext.team].hex, color: JERSEY[myNext.team].on }}>
-            <Avatar url={profile.avatar_url} name={profile.name} className="h-14 w-14 text-[20px] ring-2 ring-white" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold">Jadwal kamu berikutnya</span>
-              <b className="block text-[20px] font-extrabold leading-tight tracking-[-0.02em]">{fmtDate(myNext.date)}, Tim {JERSEY[myNext.team].short}</b>
-              <span className="text-[14px] font-semibold">{fmtTime(myNext.start_time, myNext.end_time)}{myNext.roster === 'waiting' ? ', waiting list' : myNext.roster === 'reserve' ? ', cadangan' : ''}</span>
+          <Link to={`/jadwal/${myNext.schedule_id}`} className="flex items-center gap-4 rounded-[24px] border border-black/[.07] bg-white p-4 transition hover:bg-court-50 md:p-5">
+            <span className="relative shrink-0">
+              <Avatar url={profile.avatar_url} name={profile.name} className="h-14 w-14 text-[20px]" />
+              <span className="absolute -bottom-1 -right-2 grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm"><JerseyIcon team={myNext.team} className="h-4 w-auto" /></span>
             </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold text-ink-muted">Jadwal kamu berikutnya</span>
+              <b className="block truncate text-[18px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{fmtDate(myNext.date)}</b>
+              <span className="text-[14px] text-ink-soft">{fmtTime(myNext.start_time, myNext.end_time)}, Tim {JERSEY[myNext.team].short}{myNext.roster === 'waiting' ? ', waiting list' : myNext.roster === 'reserve' ? ', cadangan' : ''}</span>
+            </span>
+            <Icon name="right" small />
           </Link>
         )}
 

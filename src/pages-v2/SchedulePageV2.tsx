@@ -15,6 +15,7 @@ import Sheet from '../components-v2/Sheet'
 import { SessionScores } from '../components-v2/MatchScores'
 import { useAccount, type PublicProfile } from '../lib/account'
 import Avatar from '../components-v2/Avatar'
+import JerseyIcon from '../components-v2/JerseyIcon'
 import ProfileSheet from '../components-v2/PlayerProfile'
 import { cancelLink } from './AccountPages'
 
@@ -410,10 +411,13 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           </div>
         ) : <>
           {mine && profile && (
-            <div className="flex flex-wrap items-center gap-3 rounded-[24px] p-4" style={{ background: JERSEY[mine.team].hex, color: JERSEY[mine.team].on }}>
-              <Avatar url={profile.avatar_url} name={profile.name} className="h-12 w-12 text-[18px] ring-2 ring-white" />
-              <p className="min-w-0 flex-1"><b className="block text-[18px] font-extrabold leading-tight">Kamu di Tim {JERSEY[mine.team].short}</b><span className="text-[14px] font-semibold">{mine.roster === 'waiting' ? 'Waiting list' : mine.roster === 'reserve' ? 'Cadangan' : 'Pemain inti'}</span></p>
-              <a href={cancelLink(profile, { schedule_id: schedule.id, date: schedule.date, start_time: schedule.start_time, end_time: schedule.end_time, location: schedule.location, status: schedule.status, team: mine.team, roster: mine.roster, position: mine.position, dp_status: mine.dp_status })} target="_blank" rel="noreferrer" className="rounded-full bg-black/15 px-4 py-2.5 text-[14px] font-bold">Minta batal</a>
+            <div className="flex flex-wrap items-center gap-3 rounded-[24px] border border-black/[.07] bg-white p-4">
+              <span className="relative shrink-0">
+                <Avatar url={profile.avatar_url} name={profile.name} className="h-12 w-12 text-[18px]" />
+                <span className="absolute -bottom-1 -right-2 grid h-6 w-6 place-items-center rounded-full bg-white shadow-sm"><JerseyIcon team={mine.team} className="h-3.5 w-auto" /></span>
+              </span>
+              <p className="min-w-0 flex-1"><b className="block text-[17px] font-extrabold leading-tight text-ink">Kamu di Tim {JERSEY[mine.team].short}</b><span className="text-[14px] text-ink-soft">{mine.roster === 'waiting' ? 'Waiting list' : mine.roster === 'reserve' ? 'Cadangan' : 'Pemain inti'}</span></p>
+              <a href={cancelLink(profile, { schedule_id: schedule.id, date: schedule.date, start_time: schedule.start_time, end_time: schedule.end_time, location: schedule.location, status: schedule.status, team: mine.team, roster: mine.roster, position: mine.position, dp_status: mine.dp_status })} target="_blank" rel="noreferrer" className="rounded-full border border-black/15 px-4 py-2.5 text-[14px] font-bold text-ink hover:bg-canvas">Minta batal</a>
             </div>
           )}
           <PublicTeams schedule={schedule} players={players} people={people} onProfile={setViewProfile} onJoin={open} />

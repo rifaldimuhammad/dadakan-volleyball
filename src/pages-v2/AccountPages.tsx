@@ -94,7 +94,7 @@ export default function MasukPage() {
   )
 }
 
-function ChangePassword({ forced, onDone }: { forced?: boolean; onDone: () => void }) {
+function ChangePassword({ forced, embedded, onDone }: { forced?: boolean; embedded?: boolean; onDone: () => void }) {
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const [err, setErr] = useState('')
@@ -108,9 +108,9 @@ function ChangePassword({ forced, onDone }: { forced?: boolean; onDone: () => vo
     setA(''); setB(''); setOk(true); onDone()
   }
   return (
-    <form onSubmit={submit} className="v2-card space-y-4 p-5">
+    <form onSubmit={submit} className={embedded ? 'space-y-4' : 'v2-card space-y-4 p-5'}>
       <div>
-        <h2 className="text-[20px] font-extrabold tracking-[-0.03em] text-ink">{forced ? 'Buat password baru' : 'Ganti password'}</h2>
+        <h2 className={embedded ? 'text-[16px] font-bold text-ink' : 'text-[20px] font-extrabold tracking-[-0.03em] text-ink'}>{forced ? 'Buat password baru' : 'Ganti password'}</h2>
         {forced && <p className="mt-1 text-[14px] text-ink-soft">Kamu masuk pakai password sementara dari admin. Buat password baru dulu supaya akunmu aman.</p>}
       </div>
       <div>
@@ -192,7 +192,6 @@ export function ProfilPage() {
           </button>
           <div className="min-w-0">
             <p className="truncate text-[24px] font-extrabold tracking-[-0.03em] text-ink">{profile.name}</p>
-            <p className="text-[14px] text-ink-muted">{profile.phone.replace(/^62/, '0')}</p>
             <button onClick={() => file.current?.click()} disabled={uploading} className="mt-1 text-[14px] font-bold text-ink underline">{uploading ? 'Mengupload…' : profile.avatar_url ? 'Ganti foto' : 'Pasang foto'}</button>
           </div>
         </div>
@@ -236,14 +235,23 @@ export function ProfilPage() {
             </ul>)}
       </section>
 
-      <form onSubmit={saveName} className="v2-card space-y-3 p-5">
-        <label htmlFor="pf-name" className="text-[20px] font-extrabold tracking-[-0.03em] text-ink">Nama</label>
-        <input id="pf-name" className="v2-input" maxLength={40} value={name} onChange={e => { setName(e.target.value); setNameMsg('') }} />
-        {nameMsg && <p className="text-[13px] text-ink-soft">{nameMsg}</p>}
-        <button className="v2-btn v2-btn-ghost w-full" disabled={name.trim() === profile.name}>Simpan nama</button>
-      </form>
-
-      <ChangePassword onDone={() => {}} />
+      <section className="v2-card space-y-5 p-5">
+        <h2 className="text-[20px] font-extrabold tracking-[-0.03em] text-ink">Informasi akun</h2>
+        <form onSubmit={saveName} className="space-y-2">
+          <label htmlFor="pf-name" className="block text-[16px] font-bold text-ink">Nama</label>
+          <div className="flex gap-2">
+            <input id="pf-name" className="v2-input min-w-0 flex-1" maxLength={40} value={name} onChange={e => { setName(e.target.value); setNameMsg('') }} />
+            <button className="v2-btn v2-btn-ghost !w-auto shrink-0 px-5" disabled={name.trim() === profile.name}>Simpan</button>
+          </div>
+          {nameMsg && <p className="text-[13px] text-ink-soft">{nameMsg}</p>}
+        </form>
+        <div>
+          <p className="text-[16px] font-bold text-ink">Nomor WA</p>
+          <p className="mt-1 text-[15px] text-ink-soft">{profile.phone.replace(/^62/, '0')} <span className="text-[13px] text-ink-muted">hanya admin yang bisa lihat</span></p>
+        </div>
+        <hr className="border-black/[.07]" />
+        <ChangePassword embedded onDone={() => {}} />
+      </section>
 
       <button onClick={async () => { await signOut(); nav('/jadwal') }} className="v2-btn v2-btn-ghost w-full">Keluar</button>
     </Shell>
