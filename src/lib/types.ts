@@ -1,12 +1,12 @@
 export type Team = 'red' | 'blue' | 'yellow' | 'green'
-export interface Schedule { id: string; date: string; start_time: string; end_time: string; location: string; status: 'active' | 'inactive'; maps_url?: string | null; core_size?: number | null; max_per_team?: number | null; max_waiting?: number | null; dp_amount?: number | null; dp_deadline?: string | null }
+export interface Schedule { id: string; date: string; start_time: string; end_time: string; location: string; status: 'active' | 'inactive'; maps_url?: string | null; core_size?: number | null; max_per_team?: number | null; max_waiting?: number | null; dp_amount?: number | null; dp_deadline?: string | null; require_login?: boolean }
 export type Position = 'setter' | 'spiker'
 export type Roster = 'core' | 'reserve' | 'waiting'
 /** Status pembayaran DP pemain. */
 export type DpStatus = 'unpaid' | 'paid' | 'paid_full' | 'cancelled' | 'expired'
 /** Cara bayar, diisi admin. null = belum dicatat. */
 export type PaymentMethod = 'qris' | 'cash'
-export interface Player { id: string; schedule_id: string; team: Team; name: string; phone: string | null; paid: boolean; position: Position; is_newbie: boolean; roster: Roster; dp_status: DpStatus; dp_confirmed_at?: string | null; payment_method?: PaymentMethod | null; created_at: string }
+export interface Player { id: string; schedule_id: string; team: Team; name: string; phone: string | null; paid: boolean; position: Position; is_newbie: boolean; roster: Roster; dp_status: DpStatus; dp_confirmed_at?: string | null; payment_method?: PaymentMethod | null; created_at: string; profile_id?: string | null; added_by?: string | null }
 /** Satu baris audit log (tabel player_events). */
 export interface PlayerEvent { id: string; player_id: string | null; schedule_id: string | null; player_name: string | null; kind: string; detail: string | null; actor: string; created_at: string }
 /** Metadata tampilan tiap status DP. */

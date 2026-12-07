@@ -7,8 +7,11 @@ import AdminLogin from './pages-v2/AdminLoginV2'
 import AdminDashboard from './pages-v2/AdminDashboardV2'
 import GalleryManager from './pages-v2/GalleryManagerV2'
 import PaymentSettings from './pages-v2/PaymentSettingsV2'
+import AdminAccounts from './pages-v2/AdminAccountsV2'
 import RequireAdmin from './components/RequireAdmin'
 import RecapPage from './pages-v2/RecapPage'
+import MasukPage, { PemainPage, ProfilPage } from './pages-v2/AccountPages'
+import { AccountProvider } from './lib/account'
 
 /** Redirect link lama /v2/jadwal/:id (dan /v1/*) -> path utama agar tidak putus. */
 function RedirectWithId({ to }: { to: (id: string) => string }) {
@@ -26,7 +29,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <>
+    <AccountProvider>
     <ScrollToTop />
     <Routes>
       {/* === Versi utama (final) === */}
@@ -36,9 +39,13 @@ export default function App() {
       <Route path="/jadwal/:id" element={<SchedulePage />} />
       <Route path="/recap" element={<RecapPage />} />
       <Route path="/recap/:month" element={<RecapPage />} />
+      <Route path="/masuk" element={<MasukPage />} />
+      <Route path="/profil" element={<ProfilPage />} />
+      <Route path="/pemain/:id" element={<PemainPage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
       <Route path="/admin/galeri" element={<RequireAdmin><GalleryManager /></RequireAdmin>} />
+      <Route path="/admin/akun" element={<RequireAdmin><AdminAccounts /></RequireAdmin>} />
       <Route path="/admin/pembayaran" element={<RequireAdmin><PaymentSettings /></RequireAdmin>} />
       <Route path="/admin/jadwal/:id" element={<RequireAdmin><SchedulePage admin /></RequireAdmin>} />
 
@@ -56,6 +63,6 @@ export default function App() {
 
       <Route path="*" element={<p className="p-8 text-center">Halaman tidak ditemukan.</p>} />
     </Routes>
-    </>
+    </AccountProvider>
   )
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { type DpStatus, type PaymentMethod, type Player, type PlayerEvent, type Position, type Schedule, type Team } from '../lib/types'
 import { fmtDate, fmtTime, fmtDateTime, registerPlayer, waLink, isUuid, parseScheduleSlug, assignFromWaiting, swapPlayers, swapWaitingWithTeam, capacityOf, dpEnabled, effectiveDpStatus, fmtRupiah, dpCountdown } from '../lib/utils'
@@ -13,6 +13,10 @@ import { JERSEY } from '../components-v2/jersey'
 import { JOINED_KEY, setFlag } from '../lib/schedules'
 import Sheet from '../components-v2/Sheet'
 import { SessionScores } from '../components-v2/MatchScores'
+import { useAccount, type PublicProfile } from '../lib/account'
+import Avatar from '../components-v2/Avatar'
+import ProfileSheet from '../components-v2/PlayerProfile'
+import { cancelLink } from './AccountPages'
 
 /** Pilihan cara bayar (khusus admin). */
 function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; disabled?: boolean; onPick: (m: PaymentMethod) => void }) {
@@ -73,7 +77,14 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
   const [team, setTeam] = useState<Team>('red')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState<null | { team: Team; outcome: 'core' | 'reserve' | 'waiting' }>(null)
+  const [done, setDone] = useState<null | { team: Team; outcome: 'core' | 'reserve' | 'waiting'; name: string }>(null)
+  // akun: daftar diri sendiri (sekali klik) atau daftarkan teman
+  const { profile } = useAccount()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const [self, setSelf] = useState(false)
+  const [people, setPeople] = useState<Record<string, PublicProfile>>({})
+  const [viewProfile, setViewProfile] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     let sched: Schedule | null = null
@@ -90,12 +101,19 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
       sched = rows[parsed.game - 1] ?? null
     }
     if (!sched) return setState('missing')
-    const p = await supabase.from('players').select('id, schedule_id, team, name, paid, position, is_newbie, roster, dp_status, dp_confirmed_at, payment_method, created_at').eq('schedule_id', sched.id).order('created_at')
+    const p = await supabase.from('players').select('id, schedule_id, team, name, paid, position, is_newbie, roster, dp_status, dp_confirmed_at, payment_method, created_at, profile_id, added_by').eq('schedule_id', sched.id).order('created_at')
     if (p.error) { console.error(p.error); return setState('error') }
     // Nomor telepon hanya untuk admin (lihat migrasi 017).
     const ph = admin ? await supabase.rpc('admin_player_phones', { p_schedule_id: sched.id }) : null
     if (ph?.error) console.error(ph.error)
     const phones = new Map(((ph?.data ?? []) as { id: string; phone: string | null }[]).map(x => [x.id, x.phone]))
+    // Foto dan nama akun pemain (dan yang membawa teman).
+    const ids = [...new Set(p.data.flatMap(x => [x.profile_id, x.added_by]).filter(Boolean))] as string[]
+    if (ids.length) {
+      const pp = await supabase.from('player_profiles').select('id, name, avatar_url').in('id', ids)
+      if (pp.error) console.error(pp.error)
+      setPeople(Object.fromEntries(((pp.data ?? []) as PublicProfile[]).map(x => [x.id, x])))
+    }
     setSchedule(sched); setPlayers(p.data.map(x => ({ ...x, phone: phones.get(x.id) ?? null })) as Player[]); setState('ok')
   }, [id, admin])
 
@@ -119,7 +137,12 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
   const cap = capacityOf(schedule)   // { core, maxTeam, reserve, maxWaiting }
 
   // ---- join ----
-  const open = (t: Team) => { setJoin(t); setTeam(t); setName(''); setPhone(''); setPosition('spiker'); setNewbie(false); setErr(''); setDone(null) }
+  const mine = profile ? players.find(p => p.profile_id === profile.id) ?? null : null
+  const open = (t: Team) => {
+    if (!admin && schedule?.require_login && !profile) { nav(`/masuk?next=${encodeURIComponent(loc.pathname)}`); return }
+    setSelf(!admin && !!profile && !mine)
+    setJoin(t); setTeam(t); setName(''); setPhone(''); setPosition('spiker'); setNewbie(false); setErr(''); setDone(null)
+  }
   const teamActive = (t: Team) => players.filter(p => p.team === t && p.roster !== 'waiting')
   const teamFull = (t: Team) => teamActive(t).length >= cap.maxTeam
   const teamWaiting = (t: Team) => players.filter(p => p.team === t && p.roster === 'waiting')
@@ -132,10 +155,11 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
     if (toWaiting && waitingFullFor(team)) return setErr(`Tim penuh dan waiting list tim ini juga penuh (maks ${cap.maxWaiting}).`)
     setBusy(true); setErr('')
     let outcome: 'core' | 'reserve' | 'waiting' = 'core'
-    const e = await registerPlayer(schedule.id, team, name, phone, position, newbie, toWaiting, o => { outcome = o })
+    const useSelf = self && !!profile
+    const e = await registerPlayer(schedule.id, team, useSelf ? profile!.name : name, useSelf ? profile!.phone : phone, position, newbie, toWaiting, o => { outcome = o }, useSelf)
     setBusy(false)
     if (e) return setErr(e)
-    setDone({ team, outcome }); load()
+    setDone({ team, outcome, name: useSelf ? profile!.name : name.trim() }); load()
     if (!admin) setFlag(JOINED_KEY)
   }
 
@@ -380,11 +404,21 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
           <div className="grid gap-4 md:grid-cols-2">
             {ORDER.map((key, i) => (
               <div key={key} style={{ animationDelay: `${i * 50}ms` }} className="animate-fade-up">
-                <TeamCardV2 team={key} admin players={players.filter(p => p.team === key && p.roster !== 'waiting')} core={cap.core} maxTeam={cap.maxTeam} schedule={schedule} waitingFull={waitingFullFor(key)} onJoin={open} onEdit={openEdit} />
+                <TeamCardV2 team={key} admin players={players.filter(p => p.team === key && p.roster !== 'waiting')} core={cap.core} maxTeam={cap.maxTeam} schedule={schedule} waitingFull={waitingFullFor(key)} onJoin={open} onEdit={openEdit} people={people} />
               </div>
             ))}
           </div>
-        ) : <PublicTeams schedule={schedule} players={players} onJoin={open} />}
+        ) : <>
+          {mine && profile && (
+            <div className="flex flex-wrap items-center gap-3 rounded-[24px] p-4" style={{ background: JERSEY[mine.team].hex, color: JERSEY[mine.team].on }}>
+              <Avatar url={profile.avatar_url} name={profile.name} className="h-12 w-12 text-[18px] ring-2 ring-white" />
+              <p className="min-w-0 flex-1"><b className="block text-[18px] font-extrabold leading-tight">Kamu di Tim {JERSEY[mine.team].short}</b><span className="text-[14px] font-semibold">{mine.roster === 'waiting' ? 'Waiting list' : mine.roster === 'reserve' ? 'Cadangan' : 'Pemain inti'}</span></p>
+              <a href={cancelLink(profile, { schedule_id: schedule.id, date: schedule.date, start_time: schedule.start_time, end_time: schedule.end_time, location: schedule.location, status: schedule.status, team: mine.team, roster: mine.roster, position: mine.position, dp_status: mine.dp_status })} target="_blank" rel="noreferrer" className="rounded-full bg-black/15 px-4 py-2.5 text-[14px] font-bold">Minta batal</a>
+            </div>
+          )}
+          <PublicTeams schedule={schedule} players={players} people={people} onProfile={setViewProfile} onJoin={open} />
+        </>}
+        {viewProfile && <ProfileSheet id={viewProfile} onClose={() => setViewProfile(null)} />}
 
         <SessionScores schedule={schedule} admin={admin} />
 
@@ -450,8 +484,8 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                 <div className="mx-auto grid h-16 w-16 animate-pop place-items-center rounded-full bg-emerald-50 text-3xl"><Icon name={done.outcome === 'waiting' ? 'clock' : 'check'} /></div>
               ) : (
                 <div className="ht-jersey mx-auto flex h-44 w-40 flex-col items-center justify-center rounded-b-[26px] rounded-t-[12px] px-3" style={{ background: JERSEY[done.team].hex, color: JERSEY[done.team].on }}>
-                  <span className="text-[60px] font-extrabold leading-none">{name.trim().slice(0, 1).toUpperCase()}</span>
-                  <b className="mt-2 max-w-full truncate text-[18px]">{name.trim()}</b>
+                  <span className="text-[60px] font-extrabold leading-none">{done.name.slice(0, 1).toUpperCase()}</span>
+                  <b className="mt-2 max-w-full truncate text-[18px]">{done.name}</b>
                   <span className="text-[14px]">{done.outcome === 'waiting' ? 'Waiting list' : `Tim ${JERSEY[done.team].short}`}</span>
                 </div>
               )}
@@ -478,15 +512,31 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
                   <p>Catatan: pendaftar waiting list <b>baru ikut main di jadwal ini kalau ada pemain inti yang batal</b> — panitia akan menghubungimu lewat WhatsApp bila slotnya terbuka.</p>
                 </div>
               )}
+              {!admin && profile && (
+                <div role="tablist" aria-label="Daftar untuk" className="flex gap-1 rounded-full bg-canvas p-1">
+                  <button role="tab" type="button" aria-selected={self} disabled={!!mine} onClick={() => { setSelf(true); setErr('') }} className={`flex-1 rounded-full py-2.5 text-[14px] font-bold transition disabled:opacity-40 ${self ? 'bg-forest text-white' : 'text-ink-soft'}`}>{mine ? 'Kamu sudah daftar' : 'Saya sendiri'}</button>
+                  <button role="tab" type="button" aria-selected={!self} onClick={() => { setSelf(false); setErr('') }} className={`flex-1 rounded-full py-2.5 text-[14px] font-bold transition ${!self ? 'bg-forest text-white' : 'text-ink-soft'}`}>Daftarkan teman</button>
+                </div>
+              )}
+              {!admin && !profile && (
+                <p className="rounded-xl bg-canvas px-3 py-2.5 text-[13px] text-ink-soft">Punya akun? <Link to={`/masuk?next=${encodeURIComponent(loc.pathname)}`} className="font-bold text-ink underline">Masuk</Link> supaya cukup sekali klik dan riwayat mainmu tersimpan.</p>
+              )}
+              {self && profile ? (
+                <div className="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-3">
+                  <Avatar url={profile.avatar_url} name={profile.name} className="h-12 w-12 text-[18px]" />
+                  <span className="min-w-0"><b className="block truncate text-[17px]">{profile.name}</b><span className="text-[13px] text-ink-muted">Daftar pakai data akunmu</span></span>
+                </div>
+              ) : (<>
               <div>
-                <label className="v2-label">Nama Pemain</label>
-                <input className="v2-input" autoFocus placeholder="Masukkan nama kamu" maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+                <label className="v2-label">{profile && !admin ? 'Nama teman' : 'Nama Pemain'}</label>
+                <input className="v2-input" autoFocus placeholder={profile && !admin ? 'Nama temanmu' : 'Masukkan nama kamu'} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
               </div>
               <div>
                 <label className="v2-label">Nomor Telepon</label>
                 <input className="v2-input" type="tel" inputMode="tel" placeholder="08xxxxxxxxxx" maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} onKeyDown={e => e.key === 'Enter' && !busy && submit()} />
-                <p className="mt-1 text-[12px] text-ink-muted">Dipakai panitia untuk menghubungi kalau ada perubahan jadwal.</p>
+                <p className="mt-1 text-[12px] text-ink-muted">{profile && !admin ? 'Nomor WA temanmu. Kalau dia punya akun, otomatis tersambung ke profilnya.' : 'Dipakai panitia untuk menghubungi kalau ada perubahan jadwal.'}</p>
               </div>
+              </>)}
               <div>
                 <label className="v2-label">Posisi</label>
                 <div className="grid grid-cols-2 gap-2">

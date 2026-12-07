@@ -9,6 +9,8 @@ import MatchSim from './MatchSim'
 import SimCta from './SimCta'
 import GuideCta from './GuideCta'
 import BookingGuide from './BookingGuide'
+import Avatar from './Avatar'
+import type { PublicProfile } from '../lib/account'
 
 const GUIDE_KEY = 'dvt_panduan_booking'
 
@@ -18,7 +20,7 @@ function Status({ s }: { s: DpStatus }) {
 }
 
 /** Pilih tim lewat tab, lihat pemainnya, lalu gabung. Khusus pengunjung. */
-export default function PublicTeams({ schedule, players, onJoin }: { schedule: Schedule; players: Player[]; onJoin: (t: Team) => void }) {
+export default function PublicTeams({ schedule, players, people = {}, onProfile, onJoin }: { schedule: Schedule; players: Player[]; people?: Record<string, PublicProfile>; onProfile?: (id: string) => void; onJoin: (t: Team) => void }) {
   const cap = capacityOf(schedule)
   const activeOf = (t: Team) => players.filter(p => p.team === t && p.roster !== 'waiting')
   const leftOf = (t: Team) => Math.max(0, cap.maxTeam - activeOf(t).length)
@@ -38,19 +40,28 @@ export default function PublicTeams({ schedule, players, onJoin }: { schedule: S
   const j = JERSEY[team]
   const showDp = dpEnabled(schedule)
 
-  const person = (p: Player, n: number) => (
+  const person = (p: Player, n: number) => {
+    const acc = p.profile_id ? people[p.profile_id] : undefined
+    const by = p.added_by && p.added_by !== p.profile_id ? people[p.added_by] : undefined
+    return (
     <li key={p.id} className="player-card relative flex min-h-[158px] flex-col overflow-hidden rounded-[22px] p-4" style={{ background: j.hex, color: j.on, animationDelay: `${Math.min(n, 12) * 45}ms` }}>
       <span aria-hidden="true" className="absolute -right-2 -top-5 text-[96px] font-extrabold leading-none tracking-[-0.08em] opacity-20">{n}</span>
       <span className="relative flex items-center justify-between gap-2">
-        <span className="grid h-12 w-12 place-items-center rounded-b-[16px] rounded-t-[7px] bg-white text-[18px] font-extrabold text-forest" aria-hidden="true">{n}</span>
+        {acc
+          ? <button onClick={() => onProfile?.(acc.id)} aria-label={`Lihat profil ${acc.name}`} className="rounded-full ring-[3px] ring-white transition hover:scale-105"><Avatar url={acc.avatar_url} name={acc.name} className="h-12 w-12 text-[17px] !bg-white !text-forest" /></button>
+          : <span className="grid h-12 w-12 place-items-center rounded-b-[16px] rounded-t-[7px] bg-white text-[18px] font-extrabold text-forest" aria-hidden="true">{n}</span>}
       </span>
       <span className="relative mt-auto pt-4">
-        <span className="block truncate text-[18px] font-extrabold leading-tight tracking-[-0.02em]">{p.name}</span>
+        {acc
+          ? <button onClick={() => onProfile?.(acc.id)} className="block max-w-full truncate text-left text-[18px] font-extrabold leading-tight tracking-[-0.02em] underline-offset-4 hover:underline">{p.name}</button>
+          : <span className="block truncate text-[18px] font-extrabold leading-tight tracking-[-0.02em]">{p.name}</span>}
+        {by && <span className="block truncate text-[12px] font-semibold opacity-80">dibawa {by.name}</span>}
         <span className="block text-[14px] font-semibold">{p.position === 'setter' ? 'Toser' : 'Pemukul'}{p.is_newbie && ', newbie'}</span>
         {showDp && <Status s={effectiveDpStatus(p, schedule)} />}
       </span>
     </li>
-  )
+    )
+  }
   const empty = (n: number, from: number) => Array.from({ length: Math.max(0, n) }, (_, i) => (
     <li key={`kosong-${from + i}`} className="player-card" style={{ animationDelay: `${Math.min(from + i, 12) * 45}ms` }}>
       <button onClick={() => onJoin(team)} className="group flex h-full min-h-[158px] w-full flex-col items-center justify-center gap-2 rounded-[22px] bg-court-100 text-forest transition hover:-translate-y-1 hover:bg-white hover:shadow-lg">

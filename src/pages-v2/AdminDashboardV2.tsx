@@ -81,6 +81,9 @@ export default function AdminDashboardV2() {
             <h1 className="whitespace-nowrap text-[16px] max-[420px]:sr-only font-extrabold tracking-[-0.02em]">Admin DVT</h1>
           </div>
           <div className="flex items-center gap-1.5">
+            <Link to="/admin/akun" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-semibold text-white/90 transition hover:bg-white/15">
+              Akun
+            </Link>
             <Link to="/admin/galeri" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-semibold text-white/90 transition hover:bg-white/15">
               Galeri
             </Link>

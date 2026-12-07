@@ -17,7 +17,7 @@ interface Props {
   onEdit?: (p: Player) => void
 }
 
-export default function TeamCardV2({ team, players, core: coreSize, maxTeam, schedule, waitingFull, admin, onJoin, onEdit }: Props) {
+export default function TeamCardV2({ team, players, core: coreSize, maxTeam, schedule, waitingFull, admin, onJoin, onEdit, people = {} }: Props & { people?: Record<string, { name: string }> }) {
   const t = TEAM_THEME[team]
   const j = JERSEY[team]
   // Urutkan: core dulu, lalu reserve, masing-masing by created_at.
@@ -48,6 +48,8 @@ export default function TeamCardV2({ team, players, core: coreSize, maxTeam, sch
       <span className={`flex-1 truncate text-[14px] ${p ? 'font-bold text-ink' : 'text-ink-muted'}`}>
         <span className="inline-flex flex-wrap items-center gap-1.5">
           {p ? p.name : 'Slot kosong'}
+          {admin && p?.profile_id && <span title="Daftar pakai akun" className="inline-flex shrink-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-500/20">Akun</span>}
+          {admin && p?.added_by && p.added_by !== p.profile_id && <span title="Didaftarkan oleh akun lain" className="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-500/20">dibawa {people[p.added_by]?.name ?? 'teman'}</span>}
           {p && p.position === 'setter' && (
             <span title="Toser / Setter" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-[11px] font-bold text-white">Toser</span>
           )}

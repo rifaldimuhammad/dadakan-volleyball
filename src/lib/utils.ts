@@ -61,13 +61,14 @@ export async function registerPlayer(
   scheduleId: string, team: Team, name: string, phone: string,
   position: Position, isNewbie: boolean, waiting = false,
   onOutcome?: (o: 'core' | 'reserve' | 'waiting') => void,
+  self = false,
 ): Promise<string | null> {
-  if (!name.trim()) return 'Nama tidak boleh kosong.'
-  if (phone.replace(/[^0-9]/g, '').length < 8) return 'Nomor telepon wajib diisi (minimal 8 digit).'
+  if (!self && !name.trim()) return 'Nama tidak boleh kosong.'
+  if (!self && phone.replace(/[^0-9]/g, '').length < 8) return 'Nomor telepon wajib diisi (minimal 8 digit).'
   if (position !== 'setter' && position !== 'spiker') return 'Pilih posisi (toser atau pemukul).'
   const { data, error } = await supabase.rpc('register_player', {
     p_schedule_id: scheduleId, p_team: team, p_name: name, p_phone: phone,
-    p_position: position, p_is_newbie: isNewbie, p_waiting: waiting,
+    p_position: position, p_is_newbie: isNewbie, p_waiting: waiting, p_self: self,
   })
   if (error) { console.error(error); return /fetch|network/i.test(error.message) ? NET : ERR }
   switch (data) {
@@ -80,6 +81,10 @@ export async function registerPlayer(
     case 'invalid': return 'Nama tidak boleh kosong.'
     case 'invalid_phone': return 'Nomor telepon wajib diisi (minimal 8 digit).'
     case 'invalid_position': return 'Pilih posisi (toser atau pemukul).'
+    case 'login_required': return 'Jadwal ini wajib masuk akun dulu.'
+    case 'already': return 'Kamu sudah terdaftar di jadwal ini.'
+    case 'friend_already': return 'Temanmu ini sudah terdaftar di jadwal ini lewat akunnya.'
+    case 'disabled': return 'Akunmu dinonaktifkan admin. Hubungi admin.'
     case 'need_setter': return 'Slot inti terakhir tim ini harus diisi Toser/Setter karena tim belum punya toser. Silakan pilih posisi Toser.'
     default: return ERR
   }

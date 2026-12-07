@@ -19,6 +19,7 @@ export default function ScheduleFormV2({
     dp_amount: String(initial?.dp_amount ?? 0),
     dp_deadline: toDatetimeLocal(initial?.dp_deadline),
   })
+  const [needLogin, setNeedLogin] = useState(initial?.require_login ?? false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k: string, v: string) => setF(s => ({ ...s, [k]: v }))
@@ -40,6 +41,7 @@ export default function ScheduleFormV2({
       core_size: core, max_per_team: maxTeam, max_waiting: maxWait,
       dp_amount: dpAmount,
       dp_deadline: f.dp_deadline ? new Date(f.dp_deadline).toISOString() : null,
+      require_login: needLogin,
       updated_at: new Date().toISOString(),
     }
     const { error } = initial
@@ -135,6 +137,15 @@ export default function ScheduleFormV2({
             </button>
           ))}
         </div>
+      </div>
+      <div>
+        <label className="v2-label">Siapa yang boleh daftar</label>
+        <button type="button" role="switch" aria-checked={needLogin} onClick={() => setNeedLogin(v => !v)}
+          className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${needLogin ? 'border-transparent bg-forest text-white' : 'border-black/15 bg-white text-ink hover:bg-court-50'}`}>
+          <span>Wajib masuk akun</span>
+          <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${needLogin ? 'bg-white/30' : 'bg-black/15'}`}><span className={`h-5 w-5 rounded-full bg-white transition ${needLogin ? 'translate-x-5' : ''}`} /></span>
+        </button>
+        <p className="mt-1 text-[12px] text-ink-muted">{needLogin ? 'Hanya pemain yang sudah masuk akun yang bisa ambil slot. Mereka tetap bisa mendaftarkan teman.' : 'Siapa saja bisa daftar, dengan atau tanpa akun.'}</p>
       </div>
       {err && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600">{err}</p>}
       <div className="grid grid-cols-2 gap-3 pt-1">
