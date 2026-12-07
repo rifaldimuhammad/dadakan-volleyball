@@ -12,6 +12,7 @@ import PublicTeams from '../components-v2/PublicTeams'
 import { JERSEY } from '../components-v2/jersey'
 import { JOINED_KEY, setFlag } from '../lib/schedules'
 import Sheet from '../components-v2/Sheet'
+import { SessionScores } from '../components-v2/MatchScores'
 
 /** Pilihan cara bayar (khusus admin). */
 function PayMethod({ value, disabled, onPick }: { value: PaymentMethod | null; disabled?: boolean; onPick: (m: PaymentMethod) => void }) {
@@ -384,6 +385,8 @@ export default function SchedulePageV2({ admin = false }: { admin?: boolean }) {
             ))}
           </div>
         ) : <PublicTeams schedule={schedule} players={players} onJoin={open} />}
+
+        <SessionScores schedule={schedule} admin={admin} />
 
         {/* waiting list — per tim (maks {cap.maxWaiting}/tim) */}
         {admin && (

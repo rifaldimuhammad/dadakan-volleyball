@@ -66,14 +66,26 @@ function sideOf(team: Team, order: Player[], nth: number): Side {
   return { team, shifts }
 }
 
-export function buildRounds(schedule: Schedule, players: Player[]): Round[] {
+/** Urutan pertandingan satu sesi: jam mulai dan dua tim yang bertemu. */
+export function matchups(schedule: Pick<Schedule, "start_time" | "end_time">): { start: number; a: Team; b: Team }[] {
   const from = mins(schedule.start_time)
   let length = mins(schedule.end_time) - from
   if (length <= 0) length += 24 * 60
-  const nth: Record<Team, number> = { red: 0, blue: 0, yellow: 0, green: 0 }
-  const order = { red: orderOf('red', players), blue: orderOf('blue', players), yellow: orderOf('yellow', players), green: orderOf('green', players) }
   return Array.from({ length: Math.max(1, Math.floor(length / ROUND_MINUTES)) }, (_, i) => {
     const [a, b] = PAIRS[i % PAIRS.length]
-    return { start: from + i * ROUND_MINUTES, sides: [sideOf(a, order[a], nth[a]++), sideOf(b, order[b], nth[b]++)] as [Side, Side] }
+    return { start: from + i * ROUND_MINUTES, a, b }
+  })
+}
+
+/** Waktu mulai sesi, menurut jam perangkat. */
+export function sessionStart(schedule: Pick<Schedule, "date" | "start_time">): Date {
+  return new Date(`${schedule.date}T${schedule.start_time.slice(0, 5)}:00`)
+}
+
+export function buildRounds(schedule: Schedule, players: Player[]): Round[] {
+  const nth: Record<Team, number> = { red: 0, blue: 0, yellow: 0, green: 0 }
+  const order = { red: orderOf('red', players), blue: orderOf('blue', players), yellow: orderOf('yellow', players), green: orderOf('green', players) }
+  return matchups(schedule).map(({ start, a, b }) => {
+    return { start, sides: [sideOf(a, order[a], nth[a]++), sideOf(b, order[b], nth[b]++)] as [Side, Side] }
   })
 }
