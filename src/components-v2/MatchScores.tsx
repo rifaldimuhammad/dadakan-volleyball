@@ -11,15 +11,20 @@ export interface MatchScore { schedule_id: string; match_no: number; team_a: Tea
 
 interface Row { team: Team; main: number; menang: number; poin: number }
 
+/** Skor bisa pecahan; tampil dengan koma (12,5). */
+export const fmtSkor = (n: number) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2, useGrouping: false })
+/** Teks input ("12,5") -> angka; NaN kalau tidak valid. */
+const parseSkor = (v: string) => (/^\d{1,3}(,\d{0,2})?$/.test(v) ? Number(v.replace(',', '.')) : NaN)
+
 /** Leaderboard satu sesi: urut total poin, lalu jumlah menang. */
 export function standings(scores: MatchScore[]): Row[] {
   const t = Object.fromEntries(TEAM_ORDER.map(team => [team, { team, main: 0, menang: 0, poin: 0 }])) as Record<Team, Row>
   for (const s of scores) {
     const a = t[s.team_a], b = t[s.team_b]
     a.main++; b.main++
-    a.poin += s.score_a; b.poin += s.score_b
-    if (s.score_a > s.score_b) a.menang++
-    else if (s.score_b > s.score_a) b.menang++
+    a.poin += Number(s.score_a); b.poin += Number(s.score_b)
+    if (Number(s.score_a) > Number(s.score_b)) a.menang++
+    else if (Number(s.score_b) > Number(s.score_a)) b.menang++
   }
   return Object.values(t).sort((x, y) => y.poin - x.poin || y.menang - x.menang)
 }
@@ -81,7 +86,7 @@ function Board({ scores }: { scores: MatchScore[] }) {
               </span>
             </span>
             <span className="text-right tabular-nums">
-              <b className="block text-[22px] font-extrabold leading-none">{r.poin}</b>
+              <b className="block text-[22px] font-extrabold leading-none">{fmtSkor(r.poin)}</b>
               <span className={`text-[12px] ${lead ? 'text-white/80' : 'text-ink-muted'}`}>poin, {r.menang} menang</span>
             </span>
           </li>
@@ -91,7 +96,7 @@ function Board({ scores }: { scores: MatchScore[] }) {
   )
 }
 
-const num = 'w-14 rounded-xl border border-black/10 bg-canvas py-2 text-center text-[18px] font-extrabold tabular-nums outline-none focus:border-ink'
+const num = 'w-16 rounded-xl border border-black/10 bg-canvas py-2 text-center text-[18px] font-extrabold tabular-nums outline-none focus:border-ink'
 
 /** Leaderboard dan hasil pertandingan satu sesi. Muncul saat jam main dimulai. Admin mengisi skor di sini. */
 export function SessionScores({ schedule, admin = false }: { schedule: Schedule; admin?: boolean }) {
@@ -108,21 +113,24 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
   const byNo = new Map(mine.map(s => [s.match_no, s]))
   if (!admin && mine.length === 0) return null
 
-  const value = (i: number, side: 0 | 1) => draft[i]?.[side] ?? (byNo.has(i) ? String(side ? byNo.get(i)!.score_b : byNo.get(i)!.score_a) : '')
+  const value = (i: number, side: 0 | 1) => draft[i]?.[side] ?? (byNo.has(i) ? fmtSkor(side ? byNo.get(i)!.score_b : byNo.get(i)!.score_a) : '')
   const edit = (i: number, side: 0 | 1, v: string) => setDraft(d => {
     const cur: [string, string] = [value(i, 0), value(i, 1)]
-    cur[side] = v.replace(/\D/g, '').slice(0, 3)
+    // Boleh koma (titik dianggap koma): maks 3 angka depan, 2 di belakang koma.
+    const [int, ...rest] = v.replace(/\./g, ',').replace(/[^\d,]/g, '').split(',')
+    cur[side] = int.slice(0, 3) + (rest.length ? ',' + rest.join('').slice(0, 2) : '')
     return { ...d, [i]: cur }
   })
   async function save(i: number) {
     const [a, b] = [value(i, 0), value(i, 1)]
     setErr('')
     if ((a === '') !== (b === '')) return setErr('Isi skor kedua tim, atau kosongkan keduanya untuk menghapus.')
+    if (a !== '' && (Number.isNaN(parseSkor(a)) || Number.isNaN(parseSkor(b)))) return setErr('Skor tidak valid. Contoh: 25 atau 12,5.')
     setBusy(i)
     const g = games[i]
     const { error } = a === ''
       ? await supabase.from('match_scores').delete().eq('schedule_id', schedule.id).eq('match_no', i)
-      : await supabase.from('match_scores').upsert({ schedule_id: schedule.id, match_no: i, team_a: g.a, team_b: g.b, played_on: schedule.date, score_a: Number(a), score_b: Number(b), updated_at: new Date().toISOString() })
+      : await supabase.from('match_scores').upsert({ schedule_id: schedule.id, match_no: i, team_a: g.a, team_b: g.b, played_on: schedule.date, score_a: parseSkor(a), score_b: parseSkor(b), updated_at: new Date().toISOString() })
     setBusy(null)
     if (error) { console.error(error); return setErr('Skor gagal disimpan. Coba lagi.') }
     setDraft(d => { const n = { ...d }; delete n[i]; return n })
@@ -150,15 +158,15 @@ export function SessionScores({ schedule, admin = false }: { schedule: Schedule;
                 <Team team={g.a} />
                 {admin ? (
                   <span className="flex shrink-0 items-center gap-1.5">
-                    <input aria-label={`Poin ${JERSEY[g.a].short}`} inputMode="numeric" className={num} value={value(i, 0)} onChange={e => edit(i, 0, e.target.value)} />
+                    <input aria-label={`Poin ${JERSEY[g.a].short}`} inputMode="decimal" className={num} value={value(i, 0)} onChange={e => edit(i, 0, e.target.value)} />
                     <span className="text-ink-muted">–</span>
-                    <input aria-label={`Poin ${JERSEY[g.b].short}`} inputMode="numeric" className={num} value={value(i, 1)} onChange={e => edit(i, 1, e.target.value)} />
+                    <input aria-label={`Poin ${JERSEY[g.b].short}`} inputMode="decimal" className={num} value={value(i, 1)} onChange={e => edit(i, 1, e.target.value)} />
                   </span>
                 ) : (
                   <b className="shrink-0 text-[24px] font-extrabold tabular-nums tracking-[-0.03em]">
-                    <span className={s!.score_a < s!.score_b ? 'text-ink-muted' : ''}>{s!.score_a}</span>
+                    <span className={Number(s!.score_a) < Number(s!.score_b) ? 'text-ink-muted' : ''}>{fmtSkor(s!.score_a)}</span>
                     <span className="px-1.5 text-ink-muted">–</span>
-                    <span className={s!.score_b < s!.score_a ? 'text-ink-muted' : ''}>{s!.score_b}</span>
+                    <span className={Number(s!.score_b) < Number(s!.score_a) ? 'text-ink-muted' : ''}>{fmtSkor(s!.score_b)}</span>
                   </b>
                 )}
                 <Team team={g.b} />
