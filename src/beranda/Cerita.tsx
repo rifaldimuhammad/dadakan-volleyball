@@ -35,10 +35,10 @@ function diGaris(ruas: Ruas[], y: number) {
   return { x: xa + (xb - xa) * f, y: ya + (yb - ya) * f, arah: Math.sign(akhir[0] - r[0][0]) }
 }
 
-/** Galeri sebagai cerita: foto disambung garis, bola voli menggelinding di garis itu mengikuti gulir. */
+/** Galeri sebagai cerita: foto disambung garis, bola voli menggelinding di garis itu mengikuti gulir dan memunculkan fotonya. */
 export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNode }) {
   const isi = useRef<HTMLDivElement>(null), titikI = useRef<HTMLSpanElement>(null), lewat = useRef<SVGSVGElement>(null)
-  const bola = useRef<HTMLSpanElement>(null), kulit = useRef<HTMLImageElement>(null)
+  const bola = useRef<HTMLSpanElement>(null), pantul = useRef<HTMLSpanElement>(null), kulit = useRef<HTMLImageElement>(null)
   const [diam] = useState(reducedMotion)
   const [garis, setGaris] = useState('')
   const kunci = foto.map(f => f.src).join()
@@ -56,7 +56,15 @@ export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNo
       // Yang sudah dilewati: semua di atas bola, ditambah sisi asal bola pada ketinggian yang sama.
       const asal = arah < 0 ? 'calc(100% + 20px)' : '-20px', depan = arah < 0 ? '-20px' : 'calc(100% + 20px)', a = `${(y - r * .6).toFixed(1)}px`, b = `${(y + r * .6).toFixed(1)}px`, t = `${x.toFixed(1)}px`
       lewat.current!.style.clipPath = diam ? 'none' : `polygon(${asal} -20px, ${depan} -20px, ${depan} ${a}, ${t} ${a}, ${t} ${b}, ${asal} ${b})`
-      bingkai.forEach((f, n) => f.classList.toggle('tiba', diam || garisMata >= ambang[n]))
+      bingkai.forEach((f, n) => {
+        const tiba = diam || garisMata >= ambang[n]
+        if (tiba === f.classList.contains('tiba')) return
+        f.classList.toggle('tiba', tiba)
+        // Bola ikut penyok: ke samping saat menyentuh sisi foto, ke bawah saat mendarat.
+        if (tiba && !diam) pantul.current!.animate({ transform: n === bingkai.length - 1
+          ? ['none', 'scale(1.16, .74)', 'scale(.94, 1.1)', 'none']
+          : ['none', 'scale(.72, 1.14)', 'scale(1.14, .92)', 'none'] }, { duration: 440, easing: 'ease-out' })
+      })
     }
     const ukur = () => {
       const huruf = parseFloat(getComputedStyle(i).fontSize), hp = innerWidth < 768, judul = i.parentElement!
@@ -73,7 +81,7 @@ export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNo
         const turun = ke[1] - dari[1], landai = (a: number, b: number): Lengkung[] => [[dari, [dari[0], dari[1] + turun * a], [ke[0], ke[1] - turun * b], ke]]
         gambar.push(hp ? (tamat ? landai(.92, .2) : belok(dari, ke, (bawah + atas) / 2, .84, .09)) : Math.abs(ke[0] - dari[0]) < turun * .62 ? landai(.6, .6) : belok(dari, ke))
         dari = ke; bawah = atas + t
-        return tamat ? atas - r * 2 : atas + t * (hp ? 0 : .2)
+        return ke[1] - (tamat ? 1 : r * .5)
       })
       ruas = [cacah([lurus(alas - huruf * .69, alas)]), ...gambar.map(cacah)]
       const titik = (p: Titik) => p.map(v => v.toFixed(1)).join(' ')
@@ -96,12 +104,13 @@ export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNo
           <svg ref={lewat} aria-hidden="true" className="lewat"><path d={garis} /></svg>
           {foto.map((f, n) => (
             <figure key={n}>
-              <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
-              <img src={f.src} alt="" loading="lazy" decoding="async" className="warna" />
+              <div className="foto">
+                <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
+              </div>
               <i aria-hidden="true" />
             </figure>
           ))}
-          <span ref={bola} className="cerita-bola" aria-hidden="true"><img ref={kulit} src="/media/reli/bola.webp" alt="" /></span>
+          <span ref={bola} className="cerita-bola" aria-hidden="true"><span ref={pantul}><img ref={kulit} src="/media/reli/bola.webp" alt="" /></span></span>
         </div>
         <p className="cerita-tautan">{tautan}</p>
       </div>

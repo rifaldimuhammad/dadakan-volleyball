@@ -124,4 +124,4 @@ Tata letaknya besar dan digerakkan gulir, tapi warna, huruf, dan sudutnya sama d
 - **Tombol:** pil. Hitam di latar terang, putih di latar gelap.
 - **Penanda Scroll:** tulisan dan panah dengan cincin berdenyut di layar pertama. Bukan tombol, hilang begitu halaman digulir.
 - **Tanpa gerak atau tanpa WebGL:** reli diganti foto diam (kelas `.diam`), cerita foto tampil penuh tanpa bola berjalan.
-- **Galeri:** tujuh foto pertama dari tabel `gallery`, disambung garis melengkung. Foto terakhir jadi penutup besar. Kurang dari lima, dipakai foto di `public/media/photos`.
+- **Galeri:** tujuh foto pertama dari tabel `gallery`, disambung garis melengkung. Foto terakhir jadi penutup besar. Foto belum tampak sampai bola menyentuhnya, lalu membesar keluar dari titik benturan. Kurang dari lima, dipakai foto di `public/media/photos`.

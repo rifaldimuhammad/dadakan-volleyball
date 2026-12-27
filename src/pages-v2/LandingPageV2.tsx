@@ -57,7 +57,6 @@ export default function LandingPageV2() {
     const mm = gsap.matchMedia(root)
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo('.hp-badan', { rotationY: -24, rotationX: 7, rotationZ: 3 }, { rotationY: 20, rotationX: -3, rotationZ: -2, ease: 'none', scrollTrigger: { trigger: '.hp', start: 'top 60%', end: 'bottom bottom', scrub: .6 } })
-      gsap.fromTo('.a-iuran .orang', { xPercent: -22 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: '.a-iuran', scrub: .6 } })
       gsap.fromTo('.a-kaki .orang', { yPercent: 34, rotation: -5 }, { yPercent: 0, rotation: 3, ease: 'none', scrollTrigger: { trigger: '.a-kaki', start: 'top bottom', end: 'bottom bottom', scrub: .6 } })
     })
     return () => mm.revert()
@@ -97,7 +96,6 @@ export default function LandingPageV2() {
 
         <section id="iuran" className="a-iuran">
           <div className="bw">
-            <img className="orang" src="/media/reli/orang-set.webp" width={287} height={786} alt="" loading="lazy" />
             <div>
               <h2>Bayar tiap main aja</h2>
               <p className="a-harga">{pay.htm}</p>
