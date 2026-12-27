@@ -3,15 +3,36 @@ import { reducedMotion } from '../lib/motion'
 
 type Foto = { src: string; alt: string }
 type Titik = [x: number, y: number]
+/** Satu lengkung: titik awal, dua gagang, titik akhir. */
+type Lengkung = [Titik, Titik, Titik, Titik]
+/** Jalur dari satu perhentian ke perhentian berikutnya, sudah dicacah: [x, y, panjang sejauh ini]. */
+type Ruas = [x: number, y: number, jauh: number][]
 
-/** Letak di garis pada ketinggian y. Tiap ruas berbentuk S dan selalu turun, jadi satu y hanya punya satu x. */
-function diGaris(p: Titik[], y: number) {
-  let i = 0; while (i < p.length - 2 && y >= p[i + 1][1]) i++
-  const [x0, y0] = p[i], [x1, y1] = p[i + 1], s = Math.min(1, Math.max(0, (y - y0) / (y1 - y0)))
-  let a = 0, b = 1
-  for (let n = 0; n < 14; n++) { const t = (a + b) / 2; if (1.5 * t - 1.5 * t * t + t ** 3 < s) a = t; else b = t }
-  const t = (a + b) / 2
-  return x0 + (x1 - x0) * (3 * t * t - 2 * t ** 3)
+/** Dua lengkung bulat yang bertemu sedikit miring di tengah, jadi beloknya mengalir tanpa undakan. */
+function belok([x0, y0]: Titik, [x1, y1]: Titik, tengah = (y0 + y1) / 2, tegak = .62, miring = .13): Lengkung[] {
+  const xt = (x0 + x1) / 2, atas = tengah - y0, bawah = y1 - tengah, m = Math.min(atas, bawah) * miring
+  return [
+    [[x0, y0], [x0, y0 + atas * tegak], [(x0 + xt) / 2, tengah - m], [xt, tengah]],
+    [[xt, tengah], [(x1 + xt) / 2, tengah + m], [x1, y1 - bawah * tegak], [x1, y1]],
+  ]
+}
+
+function cacah(ls: Lengkung[]): Ruas {
+  const r: Ruas = [[...ls[0][0], 0]]
+  for (const l of ls) for (let n = 1; n <= 32; n++) {
+    const t = n / 32, u = 1 - t, [x, y] = [0, 1].map(i => u ** 3 * l[0][i] + 3 * u * u * t * l[1][i] + 3 * u * t * t * l[2][i] + t ** 3 * l[3][i])
+    const [xa, ya, j] = r[r.length - 1]
+    r.push([x, y, j + Math.hypot(x - xa, y - ya)])
+  }
+  return r
+}
+
+/** Letak bola saat gulir sampai di ketinggian y. Lajunya rata sepanjang garis, jadi tidak meloncat di bagian yang mendatar. */
+function diGaris(ruas: Ruas[], y: number) {
+  const r = ruas.find(r => y <= r[r.length - 1][1]) ?? ruas[ruas.length - 1], akhir = r[r.length - 1]
+  const j = Math.min(1, Math.max(0, (y - r[0][1]) / (akhir[1] - r[0][1]))) * akhir[2]
+  const n = Math.max(1, r.findIndex(q => q[2] >= j)), [xa, ya, ja] = r[n - 1], [xb, yb, jb] = r[n], f = (j - ja) / (jb - ja || 1)
+  return { x: xa + (xb - xa) * f, y: ya + (yb - ya) * f, arah: Math.sign(akhir[0] - r[0][0]) }
 }
 
 /** Galeri sebagai cerita: foto disambung garis, bola voli menggelinding di garis itu mengikuti gulir. */
@@ -24,30 +45,39 @@ export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNo
 
   useEffect(() => {
     const el = isi.current!, i = titikI.current!, bingkai = [...el.querySelectorAll('figure')]
-    let p: Titik[] = [], ambang: number[] = [], kecil = 1, r = 0
+    let ruas: Ruas[] = [], ambang: number[] = [], kecil = 1, r = 0
     const jalan = () => {
-      if (!p.length) return
-      const awal = p[0][1], y = diam ? awal : Math.min(p[p.length - 1][1], Math.max(awal, innerHeight * .58 - el.getBoundingClientRect().top))
-      const x = diGaris(p, y), besar = kecil + (1 - kecil) * Math.min(1, (y - awal) / (p[1][1] - awal + r))
+      if (!ruas.length) return
+      const [xa, awal] = ruas[0][0], ujung = ruas[ruas.length - 1], akhir = ujung[ujung.length - 1][1]
+      const garisMata = diam ? awal : Math.min(akhir, Math.max(awal, innerHeight * .58 - el.getBoundingClientRect().top))
+      const { x, y, arah } = diGaris(ruas, garisMata), besar = kecil + (1 - kecil) * Math.min(1, (y - awal) / (ruas[0][ruas[0].length - 1][1] - awal + r))
       bola.current!.style.transform = `translate(${(x - r).toFixed(1)}px,${(y - r).toFixed(1)}px) scale(${besar.toFixed(3)})`
-      kulit.current!.style.transform = `rotate(${((x - p[0][0] + (y - awal) * .45) / r).toFixed(3)}rad)`
-      lewat.current!.style.clipPath = diam ? 'none' : `inset(0 -20px ${(el.offsetHeight - y).toFixed(1)}px -20px)`
-      bingkai.forEach((f, n) => f.classList.toggle('tiba', diam || y >= ambang[n]))
+      kulit.current!.style.transform = `rotate(${((x - xa + (y - awal) * .45) / r).toFixed(3)}rad)`
+      // Yang sudah dilewati: semua di atas bola, ditambah sisi asal bola pada ketinggian yang sama.
+      const asal = arah < 0 ? 'calc(100% + 20px)' : '-20px', depan = arah < 0 ? '-20px' : 'calc(100% + 20px)', a = `${(y - r * .6).toFixed(1)}px`, b = `${(y + r * .6).toFixed(1)}px`, t = `${x.toFixed(1)}px`
+      lewat.current!.style.clipPath = diam ? 'none' : `polygon(${asal} -20px, ${depan} -20px, ${depan} ${a}, ${t} ${a}, ${t} ${b}, ${asal} ${b})`
+      bingkai.forEach((f, n) => f.classList.toggle('tiba', diam || garisMata >= ambang[n]))
     }
     const ukur = () => {
       const huruf = parseFloat(getComputedStyle(i).fontSize), hp = innerWidth < 768, judul = i.parentElement!
       r = bola.current!.offsetWidth / 2; kecil = huruf * .23 / (r * 2)
-      const xi = i.offsetLeft + (i.offsetWidth + huruf * .045) / 2, alas = i.offsetTop + huruf * 1.03
-      p = [[xi, alas - huruf * .69], [xi, alas], [xi, judul.offsetTop + judul.offsetHeight]]
+      const xi = i.offsetLeft + (i.offsetWidth + huruf * .045) / 2, alas = i.offsetTop + huruf * 1.03, kaki = judul.offsetTop + judul.offsetHeight
+      const lurus = (y0: number, y1: number): Lengkung => [[xi, y0], [xi, y0], [xi, y1], [xi, y1]]
+      const gambar: Lengkung[][] = [[lurus(alas, kaki)]]
+      let dari: Titik = [xi, kaki], bawah = kaki
       ambang = bingkai.map((f, n) => {
-        const { offsetTop: atas, offsetHeight: t, offsetLeft: kiri, offsetWidth: l } = f
-        if (n === bingkai.length - 1) { p.push([kiri + l / 2, atas - r]); return atas - r * 2 }
-        // Garis menyinggung sisi dalam foto. Di HP fotonya lebar, jadi garis menyusuri sisinya dulu baru menyeberang di celah.
-        const kanan = n % 2 === 0, x = kanan ? kiri : kiri + l, luar = x + (kanan ? -r : r)
-        if (hp) p.push([luar, atas], [x, atas + t / 2], [luar, atas + t]); else p.push([x, atas + t / 2])
-        return atas + t * (hp ? 0 : .2)
+        const { offsetTop: atas, offsetHeight: t, offsetLeft: kiri, offsetWidth: l } = f, kanan = n % 2 === 0
+        // Garis menyentuh sisi dalam foto. Di HP fotonya lebar, jadi garis mengitarinya dari luar dan menyeberang di celah.
+        const tamat = n === bingkai.length - 1, ke: Titik = tamat ? [kiri + l / 2, atas - r] : [kanan ? kiri - (hp ? r + 4 : 0) : kiri + l + (hp ? r + 4 : 0), atas + t / 2]
+        // Ruas yang hampir lurus ke bawah cukup satu lengkung panjang.
+        const turun = ke[1] - dari[1], landai = (a: number, b: number): Lengkung[] => [[dari, [dari[0], dari[1] + turun * a], [ke[0], ke[1] - turun * b], ke]]
+        gambar.push(hp ? (tamat ? landai(.92, .2) : belok(dari, ke, (bawah + atas) / 2, .84, .09)) : Math.abs(ke[0] - dari[0]) < turun * .62 ? landai(.6, .6) : belok(dari, ke))
+        dari = ke; bawah = atas + t
+        return tamat ? atas - r * 2 : atas + t * (hp ? 0 : .2)
       })
-      setGaris(p.slice(1).map(([x, y], n, a) => { if (!n) return `M${x} ${y}`; const [x0, y0] = a[n - 1], m = (y0 + y) / 2; return `C${x0} ${m} ${x} ${m} ${x} ${y}` }).join(''))
+      ruas = [cacah([lurus(alas - huruf * .69, alas)]), ...gambar.map(cacah)]
+      const titik = (p: Titik) => p.map(v => v.toFixed(1)).join(' ')
+      setGaris(`M${titik(gambar[0][0][0])}` + gambar.flat().map(([, a, b, c]) => `C${titik(a)} ${titik(b)} ${titik(c)}`).join(''))
       jalan()
     }
     const ro = new ResizeObserver(ukur); ro.observe(el)
@@ -64,8 +94,8 @@ export default function Cerita({ foto, tautan }: { foto: Foto[]; tautan: ReactNo
           <h2 aria-label="Suasana di lapangan">Suasana d<span ref={titikI}>ı</span> lapangan</h2>
           <svg aria-hidden="true"><path d={garis} /></svg>
           <svg ref={lewat} aria-hidden="true" className="lewat"><path d={garis} /></svg>
-          {foto.map(f => (
-            <figure key={f.src}>
+          {foto.map((f, n) => (
+            <figure key={n}>
               <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
               <img src={f.src} alt="" loading="lazy" decoding="async" className="warna" />
               <i aria-hidden="true" />

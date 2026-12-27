@@ -112,7 +112,9 @@ Satu gerakan/pola spesifik yang diulang agar desain "milik" Dadakan Volleyball:
 
 Warna brand dibuang. Dasarnya putih, abu netral, dan hitam `#0f111a`; energi warna datang dari foto dan empat warna tim (`src/components-v2/jersey.ts`). `--leaf` sekarang putih (dipakai untuk teks/tombol di atas bidang gelap). Admin memakai `theme-dvt` yang sama dengan halaman publik: header hitam, kartu tim berwarna tim, tombol pil hitam.
 
-## Halaman utama (`/`)
+## Beranda baru (`/landing-page-v2`)
+
+Beranda lama tetap di `/` (`src/pages-v2/LandingPage.tsx`). Yang baru ada di `src/pages-v2/LandingPageV2.tsx` dan dimuat terpisah.
 
 Tata letaknya besar dan digerakkan gulir, tapi warna, huruf, dan sudutnya sama dengan halaman lain (`.theme-dvt`). Kodenya di `src/beranda/`.
 
@@ -120,5 +122,6 @@ Tata letaknya besar dan digerakkan gulir, tapi warna, huruf, dan sudutnya sama d
 - **Warna:** hitam `#0f111a`, putih, dan abu `#f3f4f6`. Foto berwarna penuh. Warna tim hanya di bar slot dan bola.
 - **Huruf:** Plus Jakarta Sans, judul sangat besar tebal 700, isi 17 px.
 - **Tombol:** pil. Hitam di latar terang, putih di latar gelap.
+- **Penanda Scroll:** tulisan dan panah dengan cincin berdenyut di layar pertama. Bukan tombol, hilang begitu halaman digulir.
 - **Tanpa gerak atau tanpa WebGL:** reli diganti foto diam (kelas `.diam`), cerita foto tampil penuh tanpa bola berjalan.
-- **Galeri:** tujuh foto pertama dari tabel `gallery`, disambung garis. Foto terakhir jadi penutup besar. Kurang dari lima, dipakai foto di `public/media/photos`.
+- **Galeri:** tujuh foto pertama dari tabel `gallery`, disambung garis melengkung. Foto terakhir jadi penutup besar. Kurang dari lima, dipakai foto di `public/media/photos`.

@@ -1,4 +1,4 @@
-/* Khusus halaman utama (/). Warna, huruf, dan sudutnya sama dengan halaman lain (.theme-dvt di index.css);
+/* Khusus beranda baru (/landing-page-v2). Warna, huruf, dan sudutnya sama dengan halaman lain (.theme-dvt di index.css);
    file ini hanya mengatur tata letaknya yang besar. Semua kelas di sini hanya dipakai beranda. */
 .beranda {
   --jatuh: 0 6px 24px rgb(15 17 26 / .08);
@@ -52,6 +52,13 @@
 .beranda h1 { position: absolute; left: clamp(20px, 3.4vw, 48px); top: 12svh; font-size: min(17vw, 18.5svh); line-height: .95; }
 .beranda h1 span { display: block; }
 .reli-ajak { position: absolute; left: clamp(20px, 3.4vw, 48px); bottom: clamp(22px, 4svh, 40px); }
+/* Ajakan menggulir: panah dengan cincin yang berdenyut, hilang begitu halaman bergerak. */
+.reli-gulir { position: absolute; left: 50%; bottom: clamp(20px, 3.4svh, 34px); width: 148px; margin-left: -74px; padding-top: 14px; display: grid; justify-items: center; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1; pointer-events: none; background: radial-gradient(closest-side, rgb(15 17 26 / .62), transparent); }
+.reli-gulir span { position: relative; display: grid; place-items: center; width: 52px; height: 52px; }
+.reli-gulir span::before, .reli-gulir span::after { content: ''; position: absolute; inset: 0; border: 2px solid #fff; border-radius: 50%; opacity: 0; }
+.reli-gulir svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.reli[data-mulai] .reli-gulir { opacity: 0; }
+.reli[data-mulai] .reli-gulir *, .reli[data-mulai] .reli-gulir span::before, .reli[data-mulai] .reli-gulir span::after { animation-play-state: paused; }
 .reli-tim { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: rgb(var(--forest)); --g: 0; }
 .reli-tim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .reli-tim picture { position: absolute; inset: 0; will-change: transform; }
@@ -66,6 +73,7 @@
 .diam .reli-muka { position: relative; inset: auto; height: 100svh; }
 .diam .reli-muka img { display: block; position: absolute; right: 8vw; bottom: 3svh; height: 82svh; }
 .diam .reli-ajak { bottom: auto; top: calc(100svh - 96px); }
+.diam .reli-gulir { bottom: auto; top: calc(100svh - 126px); }
 .diam .reli-tim { position: relative; visibility: visible; height: 100svh; --g: 1; }
 
 /* Jadwal: kartu putih di atas abu, bar slot memakai warna tim. */
@@ -132,7 +140,7 @@
 .cerita { padding-block: clamp(80px, 9vw, 130px) clamp(64px, 8vw, 110px); overflow: clip; }
 .cerita-isi { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .cerita h2 { position: relative; z-index: 1; font-size: clamp(38px, 8.4vw, 132px); }
-.cerita svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: rgb(15 17 26 / .28); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 15; pointer-events: none; }
+.cerita svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: rgb(15 17 26 / .28); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0 16; pointer-events: none; }
 .cerita .lewat { stroke: rgb(var(--forest)); stroke-dasharray: none; }
 .cerita figure { position: relative; z-index: 1; width: 34%; margin-top: -23%; border-radius: 24px; background: rgb(var(--canvas)); }
 .cerita figure:nth-of-type(odd) { align-self: flex-end; width: 36%; }
@@ -213,14 +221,18 @@
   .tim-nama { font-size: 16vw; top: 11svh; }
   .tim-nama span { display: block; }
   .reli-tim img { object-position: 50% 60%; }
+  .reli-gulir { left: auto; right: 14px; width: auto; margin: 0; bottom: calc(clamp(22px, 4svh, 40px) + 2px); padding: 0 0 0 26px; grid-auto-flow: column; align-items: center; gap: 14px; }
+  .diam .reli-gulir { top: calc(100svh - 94px); }
   .diam .reli-muka img { height: 56svh; }
   .cerita h2 { font-size: 15vw; }
-  .cerita svg { stroke-width: 4; stroke-dasharray: 0 12; }
-  .cerita figure:nth-of-type(n) { width: 66%; margin-top: 84px; border-radius: 20px; }
-  .cerita figure:nth-of-type(1) { width: 84%; margin-top: 72px; }
+  .cerita svg { stroke-width: 5; stroke-dasharray: 0 13; }
+  .cerita figure:nth-of-type(n) { width: 66%; margin-top: 100px; border-radius: 20px; }
+  .cerita figure:nth-of-type(1) { width: 84%; margin-top: 92px; }
   .cerita figure:nth-of-type(4) { width: 76%; }
-  .cerita figure:last-of-type { width: 100%; margin-top: 110px; }
+  .cerita figure:last-of-type { width: 100%; margin-top: 136px; }
   .cerita figure img { border-radius: 20px; }
+  .cerita figure i { right: -35px; }
+  .cerita figure:nth-of-type(odd) i { left: -35px; }
   .cerita-bola { width: 44px; height: 44px; }
   .a-iuran > div { grid-template-columns: 1fr; padding-block: 64px; }
   .a-iuran .orang { position: absolute; right: 2px; top: 56px; height: 268px; margin: 0; }
@@ -236,6 +248,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .tautan::before, .tautan::after { transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
+  .reli-gulir { transition: opacity .3s; }
+  .reli-gulir span::before { animation: denyut 2s cubic-bezier(.2, .6, .3, 1) infinite; }
+  .reli-gulir span::after { animation: denyut 2s cubic-bezier(.2, .6, .3, 1) .5s infinite; }
+  .reli-gulir svg { animation: turun 2s cubic-bezier(.5, 0, .3, 1) infinite; }
   .sesi a { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
   .sesi a:hover { transform: translateY(-4px); }
   .hp-layar > div { transition: clip-path .7s cubic-bezier(.7, 0, .2, 1); }
@@ -244,4 +260,6 @@
   .a-menu { animation: a-buka .4s cubic-bezier(.2, .8, .2, 1) backwards; }
   .cerita .warna { transition: clip-path .9s cubic-bezier(.2, .8, .2, 1); }
 }
+@keyframes denyut { 0% { transform: scale(.45); opacity: 0; } 18% { opacity: .95; } 75%, 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes turun { 0%, 60%, 100% { transform: translateY(-3px); } 28% { transform: translateY(5px); } }
 @keyframes a-buka { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

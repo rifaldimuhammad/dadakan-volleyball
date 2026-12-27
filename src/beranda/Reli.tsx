@@ -12,7 +12,12 @@ export default function Reli({ judul, ajak, tim }: { judul: ReactNode; ajak: Rea
     if (diam) return
     const el = box.current!
     let batal = false, m: Mesin | undefined, tampak = true
-    const ukur = () => m?.ke(Math.max(0, Math.min(1, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight))) * 11.4)
+    const ukur = () => {
+      const atas = -el.getBoundingClientRect().top
+      el.toggleAttribute('data-mulai', atas > 60)
+      m?.ke(Math.max(0, Math.min(1, atas / (el.offsetHeight - innerHeight))) * 11.4)
+    }
+    ukur()
     const io = new IntersectionObserver(([e]) => { tampak = e.isIntersecting; m?.jalan(tampak) })
     io.observe(el)
     addEventListener('scroll', ukur, { passive: true })
@@ -33,6 +38,7 @@ export default function Reli({ judul, ajak, tim }: { judul: ReactNode; ajak: Rea
           <img src="/media/reli/orang-smash.webp" alt="" />
         </div>
         <div className="reli-ajak">{ajak}</div>
+        <p className="reli-gulir" aria-hidden="true">Scroll <span><svg viewBox="0 0 24 24"><path d="M12 4v15.5M5 12.5l7 7 7-7" /></svg></span></p>
         <div ref={foto} className="reli-tim">{tim}</div>
       </div>
       <span id="tentang" className="reli-jangkar" />

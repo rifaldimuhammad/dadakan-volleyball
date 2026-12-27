@@ -1,5 +1,6 @@
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom'
+import LandingPage from './pages-v2/LandingPage'
 import Home from './pages-v2/HomeV2'
 import SchedulePage from './pages-v2/SchedulePageV2'
 import AdminLogin from './pages-v2/AdminLoginV2'
@@ -13,8 +14,8 @@ import MasukPage, { PemainPage, ProfilPage } from './pages-v2/AccountPages'
 import { AccountProvider } from './lib/account'
 import UpdatePrompt from './components-v2/UpdatePrompt'
 
-// Beranda dimuat terpisah: huruf, GSAP, dan 3D-nya tidak ikut ke halaman lain.
-const LandingPage = lazy(() => import('./pages-v2/LandingPage'))
+// Dimuat terpisah: GSAP dan 3D-nya tidak ikut ke halaman lain.
+const LandingPageV2 = lazy(() => import('./pages-v2/LandingPageV2'))
 
 /** Redirect link lama /v2/jadwal/:id (dan /v1/*) -> path utama agar tidak putus. */
 function RedirectWithId({ to }: { to: (id: string) => string }) {
@@ -37,8 +38,9 @@ export default function App() {
     <UpdatePrompt />
     <Routes>
       {/* === Versi utama (final) === */}
-      <Route path="/" element={<Suspense fallback={null}><LandingPage /></Suspense>} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/jadwal" element={<Home />} />
+      <Route path="/landing-page-v2" element={<Suspense fallback={null}><LandingPageV2 /></Suspense>} />
       <Route path="/landing-page" element={<Navigate to="/" replace />} />
       <Route path="/jadwal/:id" element={<SchedulePage />} />
       <Route path="/recap" element={<RecapPage />} />
