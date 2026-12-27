@@ -111,3 +111,14 @@ Satu gerakan/pola spesifik yang diulang agar desain "milik" Dadakan Volleyball:
 ## Catatan terbaru: warna hitam-putih (menggantikan bagian Palette di atas)
 
 Warna brand dibuang. Dasarnya putih, abu netral, dan hitam `#0f111a`; energi warna datang dari foto dan empat warna tim (`src/components-v2/jersey.ts`). `--leaf` sekarang putih (dipakai untuk teks/tombol di atas bidang gelap). Admin memakai `theme-dvt` yang sama dengan halaman publik: header hitam, kartu tim berwarna tim, tombol pil hitam.
+
+## Halaman utama (`/`)
+
+Tata letaknya besar dan digerakkan gulir, tapi warna, huruf, dan sudutnya sama dengan halaman lain (`.theme-dvt`). Kodenya di `src/beranda/`.
+
+- **Urutan:** reli 3D (`reli3d.ts`), foto tim, jadwal, video di HP, bola foto (`bolaFoto3d.ts`), iuran, FAQ, kontak.
+- **Warna:** hitam `#0f111a`, putih, dan abu `#f3f4f6`. Foto berwarna penuh. Warna tim hanya di bar slot dan bola.
+- **Huruf:** Plus Jakarta Sans, judul sangat besar tebal 700, isi 17 px.
+- **Tombol:** pil. Hitam di latar terang, putih di latar gelap.
+- **Tanpa gerak atau tanpa WebGL:** reli dan bola foto diganti foto diam (kelas `.diam`).
+- **Galeri:** enam foto pertama dari tabel `gallery`. Kurang dari enam, dipakai foto di `public/media/photos`.
