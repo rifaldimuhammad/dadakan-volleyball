@@ -128,25 +128,35 @@
   .hp-layar { border-radius: 29px; }
 }
 
-/* Bola foto: judul di dinding, bola voli berkulit foto di depannya (bolaFoto3d.ts). */
-.bf { position: relative; height: 640svh; }
-.bf-layar { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #fff; }
-.bf canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.bf.siap canvas { opacity: 1; }
-.beranda .bf h2 { position: absolute; inset: 72px 0 0; display: grid; align-content: center; padding-inline: clamp(20px, 3.4vw, 48px); font-size: min(20vw, 28svh); line-height: .92; letter-spacing: -.055em; }
-/* Dinding sudah penuh: judulnya jangan mengintip di celah foto. */
-.bf.siap.usai h2 { visibility: hidden; }
-.bf h2 span:nth-child(2) { justify-self: center; }
-.bf h2 span:last-child { justify-self: end; }
-.bf-tautan { position: absolute; left: 50%; bottom: 9svh; transform: translate(-50%, 30px); opacity: 0; padding: 8px 28px; border-radius: 99px; background: #fff; box-shadow: 0 10px 30px rgb(15 17 26 / .3); font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; white-space: nowrap; width: max-content; pointer-events: none; }
-.usai .bf-tautan, .diam .bf-tautan { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-/* Tanpa gerak atau tanpa WebGL: dinding foto diam. */
-.bf.diam { height: auto; }
-.bf.diam .bf-layar { position: relative; height: auto; padding: 96px 0 0; }
-.beranda .bf.diam h2 { position: static; padding-bottom: 40px; }
-.bf-foto { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 34vw; gap: 4px; }
-.bf-foto img { width: 100%; height: 100%; object-fit: cover; grid-column: span 3; }
-.bf-foto img:nth-child(3n) { grid-column: span 6; }
+/* Cerita foto: foto berselang-seling disambung garis, bola berjalan di garisnya (Cerita.tsx). */
+.cerita { padding-block: clamp(80px, 9vw, 130px) clamp(64px, 8vw, 110px); overflow: clip; }
+.cerita-isi { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.cerita h2 { position: relative; z-index: 1; font-size: clamp(38px, 8.4vw, 132px); }
+.cerita svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: rgb(15 17 26 / .28); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 15; pointer-events: none; }
+.cerita .lewat { stroke: rgb(var(--forest)); stroke-dasharray: none; }
+.cerita figure { position: relative; z-index: 1; width: 34%; margin-top: -23%; border-radius: 24px; background: rgb(var(--canvas)); }
+.cerita figure:nth-of-type(odd) { align-self: flex-end; width: 36%; }
+.cerita figure:nth-of-type(1) { width: 50%; margin-top: 4%; }
+.cerita figure:nth-of-type(2) { margin-top: -14%; }
+.cerita figure:nth-of-type(4) { width: 42%; margin-top: -21%; }
+.cerita figure:last-of-type { align-self: center; width: 80%; margin-top: 9%; }
+.cerita figure img { display: block; width: 100%; height: auto; aspect-ratio: auto 18/31; max-height: 84svh; object-fit: cover; border-radius: 24px; filter: grayscale(1); opacity: .35; }
+.cerita figure:is(:nth-of-type(1), :last-of-type) img { aspect-ratio: auto 4/3; }
+.cerita figure:nth-of-type(4) img { aspect-ratio: auto 3/4; }
+.cerita figure:nth-of-type(6) img { aspect-ratio: auto 9/16; }
+/* Warnanya terbuka dari sisi yang disentuh bola. */
+.cerita figure .warna { position: absolute; inset: 0; height: 100%; filter: none; opacity: 1; clip-path: inset(0 0 0 100%); }
+.cerita figure:nth-of-type(odd) .warna { clip-path: inset(0 100% 0 0); }
+.cerita figure:last-of-type .warna { clip-path: inset(0 0 100% 0); }
+.cerita figure.tiba .warna { clip-path: inset(0); }
+.cerita figure i { position: absolute; top: 50%; right: -9px; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #fff; border: 5px solid rgb(var(--forest)); }
+.cerita figure:nth-of-type(odd) i { right: auto; left: -9px; }
+.cerita figure:last-of-type i { display: none; }
+.cerita-bola { position: absolute; z-index: 2; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; box-shadow: 6px 12px 18px rgb(15 17 26 / .32); opacity: 0; will-change: transform; pointer-events: none; }
+.siap .cerita-bola { opacity: 1; }
+.cerita-bola img { width: 100%; height: 100%; }
+.cerita-bola::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .45), transparent 42%), radial-gradient(circle at 36% 30%, transparent 52%, rgb(15 17 26 / .42)); }
+.cerita-tautan { margin-top: 28px; text-align: center; font-weight: 600; }
 
 /* Iuran dan kertas QRIS. */
 .a-iuran { position: relative; overflow: hidden; background: rgb(var(--canvas)); }
@@ -204,10 +214,14 @@
   .tim-nama span { display: block; }
   .reli-tim img { object-position: 50% 60%; }
   .diam .reli-muka img { height: 56svh; }
-  .bf { height: 600svh; }
-  .beranda .bf h2 { align-content: start; padding-top: 3svh; font-size: 19vw; }
-  .bf-tautan { bottom: 7svh; padding: 4px 22px; }
-  .bf-foto { grid-auto-rows: 62vw; }
+  .cerita h2 { font-size: 15vw; }
+  .cerita svg { stroke-width: 4; stroke-dasharray: 0 12; }
+  .cerita figure:nth-of-type(n) { width: 66%; margin-top: 84px; border-radius: 20px; }
+  .cerita figure:nth-of-type(1) { width: 84%; margin-top: 72px; }
+  .cerita figure:nth-of-type(4) { width: 76%; }
+  .cerita figure:last-of-type { width: 100%; margin-top: 110px; }
+  .cerita figure img { border-radius: 20px; }
+  .cerita-bola { width: 44px; height: 44px; }
   .a-iuran > div { grid-template-columns: 1fr; padding-block: 64px; }
   .a-iuran .orang { position: absolute; right: 2px; top: 56px; height: 268px; margin: 0; }
   .a-iuran h2 { max-width: 62vw; min-height: 236px; font-size: 14.5vw; }
@@ -228,6 +242,6 @@
   .hp ol button, .hp ol button::before { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
   .a-faq summary svg { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
   .a-menu { animation: a-buka .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-  .bf-tautan { transition: transform .6s cubic-bezier(.2, .8, .2, 1), opacity .3s linear; }
+  .cerita .warna { transition: clip-path .9s cubic-bezier(.2, .8, .2, 1); }
 }
 @keyframes a-buka { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

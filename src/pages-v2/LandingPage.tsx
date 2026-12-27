@@ -13,17 +13,17 @@ import Kepala from '../beranda/Kepala'
 import Reli from '../beranda/Reli'
 import DaftarSesi from '../beranda/DaftarSesi'
 import LayarHP from '../beranda/LayarHP'
-import BolaFoto from '../beranda/BolaFoto'
+import Cerita from '../beranda/Cerita'
 import Qris from '../beranda/Qris'
 import { Kontak, Tautan, Tombol } from '../beranda/bagian'
 import '../beranda/beranda.css'
 
-/** Halaman utama (/): reli voli 3D dari foto pemain asli, lalu jadwal, video, bola foto, dan iuran. Isinya di src/beranda. */
+/** Halaman utama (/): reli voli 3D dari foto pemain asli, lalu jadwal, video, cerita foto, dan iuran. Isinya di src/beranda. */
 
 gsap.registerPlugin(ScrollTrigger)
 
 const BOOKING = '/jadwal'
-const FOTO = [2, 6, 1, 3, 4, 5].map(i => `/media/photos/gal-${i}.jpg`)
+const FOTO = [0, 1, 2, 3, 4, 5, 6].map(i => ({ url: `/media/photos/gal-${i}.jpg`, caption: null }))
 
 const FAQ = [
   { q: 'Harus jago dulu?', a: 'Nggak. Pemula boleh ikut. Tandai dirimu newbie waktu daftar.' },
@@ -36,7 +36,7 @@ export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null)
   const pay = usePaymentInfo()
   const { list, failed, fillOf, leftOf } = useUpcoming()
-  const [gallery, setGallery] = useState<GalleryItem[] | null>(null)
+  const [gallery, setGallery] = useState<GalleryItem[]>([])
   useSmoothScroll(root)
 
   // Datang dari menu halaman lain, mis. /#iuran
@@ -46,14 +46,12 @@ export default function LandingPage() {
   useEffect(() => {
     let alive = true
     supabase.from('gallery').select('*').order('sort_order').order('created_at').then(g => {
-      if (alive) setGallery(((g.data ?? []) as GalleryItem[]).filter(x => x.type === 'image'))
+      if (alive && !g.error && g.data) setGallery((g.data as GalleryItem[]).filter(x => x.type === 'image'))
     })
     return () => { alive = false }
   }, [])
 
-  const photos = !gallery ? null : gallery.length >= 6
-    ? gallery.slice(0, 6).map(g => ({ src: g.url, alt: g.caption ?? 'Kegiatan Dadakan Volleyball' }))
-    : FOTO.map(src => ({ src, alt: 'Kegiatan Dadakan Volleyball' }))
+  const photos = (gallery.length >= 5 ? gallery.slice(0, 7) : FOTO).map(g => ({ src: g.url, alt: g.caption ?? 'Kegiatan Dadakan Volleyball' }))
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia(root)
@@ -64,8 +62,8 @@ export default function LandingPage() {
     })
     return () => mm.revert()
   }, [])
-  // Tinggi halaman berubah setelah jadwal datang.
-  useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 400); return () => clearTimeout(t) }, [list])
+  // Tinggi halaman berubah setelah jadwal dan galeri datang.
+  useEffect(() => { const t = setTimeout(() => ScrollTrigger.refresh(), 400); return () => clearTimeout(t) }, [list, gallery])
 
   const maps = list?.find(s => s.maps_url)?.maps_url ?? 'https://maps.google.com/?q=Unggul+Sport+Center'
   const location = list?.[0]?.location ?? 'Unggul Sport Center'
@@ -95,11 +93,7 @@ export default function LandingPage() {
 
         <LayarHP />
 
-        <BolaFoto
-          judul={<h2><span>Suasana</span> <span>di</span> <span>lapangan</span></h2>}
-          foto={photos} cadangan={FOTO}
-          tautan={<Tautan href={CLUB_INFO.docsLink} className="tetap">Lihat foto dan video lengkap</Tautan>}
-        />
+        <Cerita foto={photos} tautan={<Tautan href={CLUB_INFO.docsLink} className="tetap">Lihat foto dan video lengkap</Tautan>} />
 
         <section id="iuran" className="a-iuran">
           <div className="bw">

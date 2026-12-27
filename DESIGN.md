@@ -116,9 +116,9 @@ Warna brand dibuang. Dasarnya putih, abu netral, dan hitam `#0f111a`; energi war
 
 Tata letaknya besar dan digerakkan gulir, tapi warna, huruf, dan sudutnya sama dengan halaman lain (`.theme-dvt`). Kodenya di `src/beranda/`.
 
-- **Urutan:** reli 3D (`reli3d.ts`), foto tim, jadwal, video di HP, bola foto (`bolaFoto3d.ts`), iuran, FAQ, kontak.
+- **Urutan:** reli 3D (`reli3d.ts`), foto tim, jadwal, video di HP, cerita foto (`Cerita.tsx`), iuran, FAQ, kontak.
 - **Warna:** hitam `#0f111a`, putih, dan abu `#f3f4f6`. Foto berwarna penuh. Warna tim hanya di bar slot dan bola.
 - **Huruf:** Plus Jakarta Sans, judul sangat besar tebal 700, isi 17 px.
 - **Tombol:** pil. Hitam di latar terang, putih di latar gelap.
-- **Tanpa gerak atau tanpa WebGL:** reli dan bola foto diganti foto diam (kelas `.diam`).
-- **Galeri:** enam foto pertama dari tabel `gallery`. Kurang dari enam, dipakai foto di `public/media/photos`.
+- **Tanpa gerak atau tanpa WebGL:** reli diganti foto diam (kelas `.diam`), cerita foto tampil penuh tanpa bola berjalan.
+- **Galeri:** tujuh foto pertama dari tabel `gallery`, disambung garis. Foto terakhir jadi penutup besar. Kurang dari lima, dipakai foto di `public/media/photos`.
